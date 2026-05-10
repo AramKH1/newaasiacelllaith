@@ -5,6 +5,7 @@ import {
   type RbacProjectionConsistency,
   type RbacProjectionPublic,
 } from "@/lib/auth/rbac-projection-types";
+import { rbacDiagLogServer, rbacSyncDiagServerEnabled } from "@/lib/rbac/rbac-sync-diagnostic";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 import { NextResponse } from "next/server";
 
@@ -28,6 +29,30 @@ export async function GET(request: Request) {
   const { data: liveRaw, error: liveErr } = await supabase.rpc("service_rbac_projection_derive_live", {
     p_target: auth.userId,
   });
+
+  let effectiveVersionFromRpc: number | undefined;
+  if (rbacSyncDiagServerEnabled()) {
+    const { data: effRaw } = await supabase.rpc("get_effective_permissions", { p_target: auth.userId });
+    const ver = typeof effRaw === "object" && effRaw !== null ? Number((effRaw as { version?: unknown }).version) : Number.NaN;
+    effectiveVersionFromRpc = Number.isFinite(ver) ? ver : undefined;
+    rbacDiagLogServer("rbac_heartbeat_tick", {
+      user_id: auth.userId,
+      profile_permission_version: pv,
+      effective_rpc_version: effectiveVersionFromRpc,
+      derive_live_ok: !liveErr,
+      derive_live_error: liveErr?.message ?? null,
+    });
+    if (
+      effectiveVersionFromRpc !== undefined &&
+      effectiveVersionFromRpc !== pv
+    ) {
+      rbacDiagLogServer("rbac_version_mismatch_profile_vs_get_effective", {
+        user_id: auth.userId,
+        profile_permission_version: pv,
+        effective_rpc_version: effectiveVersionFromRpc,
+      });
+    }
+  }
 
   const live = liveErr ? null : ((liveRaw ?? null) as RbacDeriveLiveRow | null);
 
@@ -62,15 +87,23 @@ export async function GET(request: Request) {
       typeof live?.pending_outbox_for_user === "number" ? live.pending_outbox_for_user : undefined,
   };
 
-  return NextResponse.json(
-    {
-      permission_version: pv,
-      role: auth.profile.role,
-      user_id: auth.userId,
-      projection,
-      projection_derive_live: live,
-      projection_derive_error: liveErr?.message ?? null,
-    },
-    { headers: { "Cache-Control": "no-store, must-revalidate" } },
-  );
+  const body: Record<string, unknown> = {
+    permission_version: pv,
+    role: auth.profile.role,
+    user_id: auth.userId,
+    projection,
+    projection_derive_live: live,
+    projection_derive_error: liveErr?.message ?? null,
+  };
+
+  if (rbacSyncDiagServerEnabled()) {
+    body.rbac_diag = {
+      effective_rpc_version: effectiveVersionFromRpc,
+      profile_row_permission_version: pv,
+      profile_vs_effective_version_match:
+        effectiveVersionFromRpc === undefined ? null : effectiveVersionFromRpc === pv,
+    };
+  }
+
+  return NextResponse.json(body, { headers: { "Cache-Control": "no-store, must-revalidate" } });
 }

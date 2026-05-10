@@ -6,9 +6,13 @@
 -- 1) role_permissions mutations MUST bump every affected user's permission_version
 --    so get_effective_permissions output drift always matches versioning.
 -- ═══════════════════════════════════════════════════════════════════════════
+-- Delegates to public._portal_rbac_bump_version_for_role_slug (SECURITY DEFINER + logs).
+-- Requires supabase-rbac-permission-version.sql helpers applied first.
 create or replace function public.role_permissions_bump_affected_profiles()
 returns trigger
 language plpgsql
+security definer
+set search_path = public
 as $$
 declare
   slug_old text;
@@ -17,9 +21,7 @@ begin
   if tg_op = 'DELETE' then
     slug_old := old.role_slug;
     if slug_old is not null then
-      update public.profiles
-      set permission_version = coalesce(permission_version, 0) + 1
-      where role::text = slug_old;
+      perform public._portal_rbac_bump_version_for_role_slug('role_permissions', 'DELETE', slug_old);
     end if;
     return old;
   end if;
@@ -27,31 +29,23 @@ begin
   if tg_op = 'INSERT' then
     slug_new := new.role_slug;
     if slug_new is not null then
-      update public.profiles
-      set permission_version = coalesce(permission_version, 0) + 1
-      where role::text = slug_new;
+      perform public._portal_rbac_bump_version_for_role_slug('role_permissions', 'INSERT', slug_new);
     end if;
     return new;
   end if;
 
-  -- UPDATE (permission_key rename on same slug, or role_slug rename)
   slug_old := old.role_slug;
   slug_new := new.role_slug;
+
   if slug_old is distinct from slug_new then
     if slug_old is not null then
-      update public.profiles
-      set permission_version = coalesce(permission_version, 0) + 1
-      where role::text = slug_old;
+      perform public._portal_rbac_bump_version_for_role_slug('role_permissions', 'UPDATE.slug_old', slug_old);
     end if;
     if slug_new is not null then
-      update public.profiles
-      set permission_version = coalesce(permission_version, 0) + 1
-      where role::text = slug_new;
+      perform public._portal_rbac_bump_version_for_role_slug('role_permissions', 'UPDATE.slug_new', slug_new);
     end if;
   elsif slug_new is not null then
-    update public.profiles
-    set permission_version = coalesce(permission_version, 0) + 1
-    where role::text = slug_new;
+    perform public._portal_rbac_bump_version_for_role_slug('role_permissions', 'UPDATE', slug_new);
   end if;
 
   return new;

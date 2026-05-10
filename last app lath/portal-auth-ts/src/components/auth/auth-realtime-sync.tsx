@@ -76,8 +76,20 @@ export function AuthRealtimeSync({ userId, isStaff }: { userId: string; isStaff:
     [userId],
   );
 
-  const invalidateQueryCaches = useCallback(() => {
-    queryClient.invalidateQueries({ queryKey: authQueryKeys.authorization(userId) });
+  const rbacDiagClientEnabled =
+    typeof process !== "undefined" && process.env.NEXT_PUBLIC_PORTAL_RBAC_SYNC_DIAG === "1";
+
+  /** Admin lists use observers (invalidate works). Authorization had no observers — prefetch actually hits `/api/auth/authorization`. */
+  const refreshDerivedAuthCaches = useCallback(() => {
+    void queryClient.prefetchQuery({
+      queryKey: authQueryKeys.authorization(userId),
+      queryFn: async () => {
+        const res = await fetch("/api/auth/authorization", { credentials: "include", cache: "no-store" });
+        if (!res.ok) throw new Error(`authorization ${res.status}`);
+        return (await res.json()) as Record<string, unknown>;
+      },
+      staleTime: 30_000,
+    });
     queryClient.invalidateQueries({ queryKey: authQueryKeys.adminUsers() });
     queryClient.invalidateQueries({ queryKey: authQueryKeys.adminRoleHistory() });
   }, [queryClient, userId]);
@@ -99,12 +111,25 @@ export function AuthRealtimeSync({ userId, isStaff }: { userId: string; isStaff:
       if (debounceRef.current != null) window.clearTimeout(debounceRef.current);
       debounceRef.current = window.setTimeout(() => {
         debounceRef.current = null;
-        invalidateQueryCaches();
+        if (rbacDiagClientEnabled) {
+          console.log(
+            JSON.stringify({
+              tag: "portal_rbac_sync",
+              layer: "client",
+              source: "scheduleCoordinator",
+              ts: new Date().toISOString(),
+              userId,
+              knownPermissionVersion: opts?.knownPermissionVersion ?? null,
+              pingPeers,
+            }),
+          );
+        }
+        refreshDerivedAuthCaches();
         router.refresh();
         if (pingPeers) notifyAuthzTabsAcrossWindows();
       }, RBAC_DEBOUNCE_MS) as unknown as number;
     },
-    [flushBaselineToStorage, invalidateQueryCaches, router],
+    [flushBaselineToStorage, rbacDiagClientEnabled, refreshDerivedAuthCaches, router, userId],
   );
 
   const runHeartbeatProbe = useCallback(async () => {
