@@ -1,0 +1,54 @@
+# Auto-deploy portal-auth-ts to Vercel production on push.
+#
+# Setup (once): GitHub repo → Settings → Secrets and variables → Actions
+#   Add secret: VERCEL_TOKEN  → create at https://vercel.com/account/tokens
+#
+# Vercel project is linked via VERCEL_ORG_ID / VERCEL_PROJECT_ID (no committed .vercel needed in CI).
+
+name: Deploy portal-auth-ts (production)
+
+on:
+  push:
+    branches: [main, master, production]
+    paths:
+      - "last app lath/portal-auth-ts/**"
+      - ".github/workflows/deploy-portal-production.yml"
+  workflow_dispatch:
+
+concurrency:
+  group: vercel-prod-portal-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: "last app lath/portal-auth-ts"
+    env:
+      VERCEL_ORG_ID: team_fTVqXOprx0kmkgCYEv5P52WR
+      VERCEL_PROJECT_ID: prj_yv0GIKAiCUJsapG2e8CmITotLs7T
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+          cache: npm
+          cache-dependency-path: "last app lath/portal-auth-ts/package-lock.json"
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Production build (fail fast)
+        run: npm run build
+
+      - name: Deploy to Vercel (production)
+        env:
+          VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+        run: |
+          if [ -z "$VERCEL_TOKEN" ]; then
+            echo "Missing GitHub secret VERCEL_TOKEN. Add it: Repo → Settings → Secrets → Actions"
+            exit 1
+          fi
+          npx vercel deploy --prod --yes --token "$VERCEL_TOKEN"

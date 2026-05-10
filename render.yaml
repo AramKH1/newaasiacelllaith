@@ -1,0 +1,30 @@
+# Render Blueprint — Next.js app (portal-auth-ts)
+# Doc: https://render.com/docs/blueprint-spec
+#
+# After first deploy: Dashboard → service → Environment → set SUPABASE_SERVICE_ROLE_KEY
+# (prompted on apply if using sync: false). Redeploy after adding secrets.
+#
+# NEXT_PUBLIC_SITE_URL is taken from RENDER_EXTERNAL_URL at build so links match your *.onrender.com URL.
+
+services:
+  - type: web
+    name: portal-auth-ts
+    runtime: node
+    region: frankfurt
+    plan: free
+    rootDir: last app lath/portal-auth-ts
+    # Bake public site URL from Render (available during build) into NEXT_PUBLIC_* bundles
+    buildCommand: npm ci && NEXT_PUBLIC_SITE_URL="$RENDER_EXTERNAL_URL" npm run build
+    startCommand: npm run start
+    healthCheckPath: /
+    envVars:
+      - key: NODE_VERSION
+        value: "20.18.0"
+      - key: NEXT_PUBLIC_SUPABASE_URL
+        value: https://hyshshedpfuyblfteynz.supabase.co
+      - key: NEXT_PUBLIC_SUPABASE_ANON_KEY
+        value: eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imh5c2hzaGVkcGZ1eWJsZnRleW56Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3Nzc4MjUyMzIsImV4cCI6MjA5MzQwMTIzMn0.T4iA_7mUdAK-3EPPY9-96OJ5figrkrsl-BHDyBCyZsw
+      # Admin APIs (/api/admin/users): paste from Supabase Dashboard → Settings → API → service_role (secret)
+      - key: SUPABASE_SERVICE_ROLE_KEY
+        sync: false
+      # Optional in Dashboard: PORTAL_HTML_ORIGIN if KB HTML is on another origin (CORS for /api/admin).

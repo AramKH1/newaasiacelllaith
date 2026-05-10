@@ -1,0 +1,35 @@
+# Dependencies
+node_modules/
+
+# Env & secrets
+.env
+.env.local
+.env.*.local
+!.env.example
+
+# Next.js / builds
+.next/
+out/
+dist/
+build/
+*.tsbuildinfo
+
+# Logs & OS
+*.log
+npm-debug.log*
+.DS_Store
+Thumbs.db
+
+# Local session artifacts (do not commit)
+cookie.txt
+cookie2.txt
+
+# Tooling
+.vercel/
+coverage/
+playwright-report/
+test-results/
+.idea/
+.vscode/
+
+.cursor/

@@ -1,0 +1,5 @@
+# Minimal Supabase CLI config — expand when linking a project.
+project_id = "your-project-ref"
+
+[functions.rbac-outbox-dispatch]
+verify_jwt = true

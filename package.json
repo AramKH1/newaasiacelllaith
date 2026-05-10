@@ -1,0 +1,18 @@
+{
+  "name": "wetransfer_dsd_2026-05-06_1816",
+  "version": "1.0.0",
+  "description": "",
+  "main": "index.js",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1",
+    "build:portal": "npm run build --prefix \"last app lath/portal-auth-ts\"",
+    "install:portal": "npm install --prefix \"last app lath/portal-auth-ts\""
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "commonjs",
+  "devDependencies": {
+    "playwright": "^1.59.1"
+  }
+}

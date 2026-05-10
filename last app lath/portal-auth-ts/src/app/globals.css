@@ -1,0 +1,77 @@
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  font-family: Arial, sans-serif;
+  background: #0b0f14;
+  color: #f1f5f9;
+}
+a { color: #93c5fd; text-decoration: none; }
+main { max-width: 980px; margin: 0 auto; padding: 24px; }
+input, button, select, textarea {
+  font: inherit;
+  padding: 10px 12px;
+  border-radius: 8px;
+  border: 1px solid #2c3440;
+}
+input { width: 100%; background: #111827; color: #f1f5f9; margin-bottom: 12px; }
+select { background: #111827; color: #f1f5f9; }
+textarea { width: 100%; background: #111827; color: #f1f5f9; margin-bottom: 12px; resize: vertical; }
+button { background: #1d4ed8; color: #fff; cursor: pointer; border: none; }
+.card {
+  background: #111723;
+  border: 1px solid #263041;
+  border-radius: 12px;
+  padding: 16px;
+}
+.muted { color: #94a3b8; }
+.appShell { display: grid; grid-template-columns: 260px 1fr; min-height: 100vh; }
+.sidebar {
+  border-right: 1px solid #1f2937;
+  background: #0d1420;
+  padding: 20px 14px;
+  position: sticky;
+  top: 0;
+  height: 100vh;
+}
+.brand {
+  font-weight: 700;
+  letter-spacing: .5px;
+  padding: 8px 10px;
+  border-radius: 8px;
+  margin-bottom: 10px;
+  background: #111827;
+  border: 1px solid #293446;
+}
+.navList { display: grid; gap: 8px; }
+.navList a {
+  padding: 9px 10px;
+  border-radius: 8px;
+  border: 1px solid transparent;
+  color: #dbe7ff;
+}
+.navList a:hover { border-color: #334155; background: #111827; }
+.contentArea { padding: 16px 22px; }
+.topbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 16px;
+  background: #111827;
+  border: 1px solid #223046;
+  border-radius: 12px;
+  padding: 12px 14px;
+}
+.roleBadge {
+  background: #1f2937;
+  border: 1px solid #334155;
+  color: #e2e8f0;
+  border-radius: 999px;
+  padding: 4px 10px;
+  font-size: 12px;
+}
+.gridCards { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
+@media (max-width: 1080px) {
+  .appShell { grid-template-columns: 1fr; }
+  .sidebar { position: static; height: auto; border-right: none; border-bottom: 1px solid #1f2937; }
+  .gridCards { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
