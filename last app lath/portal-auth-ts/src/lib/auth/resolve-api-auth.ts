@@ -97,21 +97,38 @@ export async function resolveApiAuth(request?: Request): Promise<ResolvedApiAuth
     const cookieStore = await cookies();
     const supabase = await createSupabaseServerClient();
     const {
+      data: { user: verifiedUser },
+      error: getUserErr,
+    } = await supabase.auth.getUser();
+    if (!getUserErr && verifiedUser?.id) {
+      user = verifiedUser;
+    }
+    const {
       data: { session },
     } = await supabase.auth.getSession();
-    user = session?.user ?? null;
-    accessToken = session?.access_token;
+    if (!accessToken && session?.access_token) accessToken = session.access_token;
+    if (!user?.id && session?.user?.id) user = session.user;
 
-    if (!user) {
+    if (!user?.id) {
       const ref = supabaseUrl ? new URL(supabaseUrl).hostname.split(".")[0] : null;
       const cookieName = ref ? `sb-${ref}-auth-token` : null;
       if (cookieName) {
         const raw = cookieStore.get(cookieName)?.value;
         if (raw) {
-          const payload = readAuthCookiePayload(raw);
+          let payload = readAuthCookiePayload(raw);
+          if (!payload && raw.trim().startsWith("{")) {
+            try {
+              payload = JSON.parse(raw) as {
+                access_token?: string;
+                user?: { id?: string; email?: string };
+              };
+            } catch {
+              payload = null;
+            }
+          }
           if (payload?.user?.id) {
             user = { id: payload.user.id, email: payload.user.email } as User;
-            accessToken = payload.access_token;
+            accessToken = payload.access_token ?? accessToken;
           }
         }
       }

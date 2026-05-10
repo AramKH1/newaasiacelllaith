@@ -1,9 +1,10 @@
-import { requireAuth } from "@/lib/auth/require-auth";
+import { requirePermission } from "@/lib/auth/require-permission";
 import { PageHeader } from "@/components/ui/page-header";
 import { UsersAdminClient } from "@/components/admin/users-admin-client";
 
+/** Align with `/api/admin/users`: anyone with effective `manage_users` (not only admin/super_admin). */
 export default async function UsersManagementPage() {
-  await requireAuth(["admin", "super_admin"]);
+  await requirePermission("manage_users");
 
   return (
     <div>

@@ -39,7 +39,7 @@ const roles: AppRole[] = [
 ];
 
 async function fetchJson<T>(url: string, init?: RequestInit): Promise<T> {
-  const res = await fetch(url, { ...init, cache: "no-store" });
+  const res = await fetch(url, { ...init, cache: "no-store", credentials: "include" });
   const json = (await res.json()) as T & { error?: string };
   if (!res.ok) throw new Error((json as { error?: string }).error || res.statusText);
   return json as T;
