@@ -7,6 +7,8 @@
   },
   "scripts": {
     "dev": "next dev",
+    "guard:auth-canonical": "node scripts/enforce-canonical-kb.mjs",
+    "prebuild": "npm run guard:auth-canonical",
     "build": "next build",
     "start": "next start",
     "vercel:sync-env": "node scripts/sync-vercel-env.mjs --site-url https://portal-auth-ts.vercel.app",

@@ -28,6 +28,7 @@ create table if not exists public.ai_interactions (
 create table if not exists public.article_feedback (
   id bigserial primary key,
   article_id bigint references public.articles(id) on delete cascade,
+  -- nullable: UI may reference article codes not yet in DB; metadata.article_code holds the code
   user_id uuid references auth.users(id) on delete set null,
   status text not null default 'pending',
   feedback_type text,
@@ -107,7 +108,8 @@ drop policy if exists ai_interactions_insert_auth on public.ai_interactions;
 create policy ai_interactions_insert_auth on public.ai_interactions for insert with check (auth.uid() is not null and (user_id is null or user_id = auth.uid()));
 
 drop policy if exists article_feedback_select_admin on public.article_feedback;
-create policy article_feedback_select_admin on public.article_feedback for select using (public.is_admin_plus());
+drop policy if exists article_feedback_select_staff on public.article_feedback;
+create policy article_feedback_select_staff on public.article_feedback for select using (public.is_admin_plus() or public.is_editor_plus());
 drop policy if exists article_feedback_insert_auth on public.article_feedback;
 create policy article_feedback_insert_auth on public.article_feedback for insert with check (auth.uid() is not null and (user_id is null or user_id = auth.uid()));
 

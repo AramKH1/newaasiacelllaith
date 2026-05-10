@@ -1,6 +1,8 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import type { AppRole } from "@/types/auth";
+import { ALL_BASIC_PORTAL_ROLES } from "@/types/auth";
 
 type Ann = {
   id: string;
@@ -14,7 +16,7 @@ type Ann = {
   display_on: "ticker" | "announcements" | "both";
 };
 
-const roles = ["agent", "editor", "admin", "super_admin", "shop_manager"];
+const roles: AppRole[] = ALL_BASIC_PORTAL_ROLES;
 
 export function AnnouncementsAdminClient() {
   const [items, setItems] = useState<Ann[]>([]);

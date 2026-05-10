@@ -4,7 +4,7 @@ import { EditorWorkspaceClient } from "@/components/knowledge/editor-workspace-c
 import { ReviewQueueClient } from "@/components/knowledge/review-queue-client";
 
 export default async function EditorWorkspacePage() {
-  const { profile } = await requireAuth(["editor", "admin", "super_admin"]);
+  const { profile } = await requireAuth(["editor", "admin", "super_admin", "team_leader", "moderator"]);
 
   return (
     <div>

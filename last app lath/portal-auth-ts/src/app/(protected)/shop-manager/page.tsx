@@ -3,7 +3,7 @@ import { PageHeader } from "@/components/ui/page-header";
 import { ShopManagerPanelClient } from "@/components/shop/shop-manager-panel-client";
 
 export default async function ShopManagerPage() {
-  await requireAuth(["shop_manager", "admin", "super_admin"]);
+  await requireAuth(["shop_manager", "admin", "super_admin", "manager"]);
 
   return (
     <div>

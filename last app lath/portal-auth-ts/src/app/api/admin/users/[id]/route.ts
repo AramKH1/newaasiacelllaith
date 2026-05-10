@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { requireAdminContext, canAssignRoleBy } from "@/lib/auth/admin-guard";
 import { createSupabaseAdminClient } from "@/lib/supabase/admin";
-import { auditRequestHints } from "@/lib/audit/logger";
+import { auditRequestHints, writeAuditEvent } from "@/lib/audit/logger";
 import { AppRole } from "@/types/auth";
 
 type UpdateUserBody = {
@@ -13,6 +13,15 @@ type UpdateUserBody = {
   phone?: string | null;
   username?: string | null;
   manager_profile_id?: string | null;
+  department?: string | null;
+  job_title?: string | null;
+  account_notes?: string | null;
+  tags?: string[] | null;
+  join_date?: string | null;
+  employee_id?: string | null;
+  avatar_url?: string | null;
+  team_type?: string | null;
+  primary_team_id?: string | null;
 };
 
 type ServiceProfilesPatchResult = {
@@ -80,7 +89,63 @@ export async function PATCH(request: Request, { params }: { params: Promise<{ id
     const rpcData = rpcRaw as ServiceProfilesPatchResult | null;
     const pv = Number(rpcData?.permission_version ?? 0);
 
+    const hr: Record<string, unknown> = {};
+    if (body.department !== undefined) hr.department = body.department;
+    if (body.job_title !== undefined) hr.job_title = body.job_title;
+    if (body.account_notes !== undefined) hr.account_notes = body.account_notes;
+    if (body.tags !== undefined) hr.tags = body.tags;
+    if (body.join_date !== undefined) hr.join_date = body.join_date;
+    if (body.employee_id !== undefined) hr.employee_id = body.employee_id;
+    if (body.avatar_url !== undefined) hr.avatar_url = body.avatar_url;
+    if (body.team_type !== undefined) hr.team_type = body.team_type;
+    if (body.primary_team_id !== undefined) hr.primary_team_id = body.primary_team_id;
+    if (Object.keys(hr).length > 0) {
+      hr.updated_by = ctx.requesterId;
+      const { error: hrErr } = await adminClient.from("profiles").update(hr).eq("id", id);
+      if (hrErr) return NextResponse.json({ error: hrErr.message }, { status: 400 });
+      await writeAuditEvent(
+        {
+          actorId: ctx.requesterId,
+          action: "user.update_hr",
+          entityType: "profile",
+          entityId: id,
+          newData: hr,
+        },
+        request,
+      );
+    }
+
     return NextResponse.json({ ok: true, permission_version: pv });
+  } catch (error) {
+    const message = error instanceof Error ? error.message : "Unauthorized";
+    return NextResponse.json({ error: message }, { status: message === "Forbidden" ? 403 : 401 });
+  }
+}
+
+/** Hard-delete auth user + profile cascade — Super Admin only. */
+export async function DELETE(request: Request, { params }: { params: Promise<{ id: string }> }) {
+  try {
+    const ctx = await requireAdminContext(request);
+    if (ctx.requesterRole !== "super_admin") {
+      return NextResponse.json({ error: "Forbidden" }, { status: 403 });
+    }
+    const { id } = await params;
+    if (ctx.requesterId === id) {
+      return NextResponse.json({ error: "Cannot delete your own account." }, { status: 400 });
+    }
+    const adminClient = createSupabaseAdminClient();
+    const { error } = await adminClient.auth.admin.deleteUser(id);
+    if (error) return NextResponse.json({ error: error.message }, { status: 400 });
+    await writeAuditEvent(
+      {
+        actorId: ctx.requesterId,
+        action: "user.delete",
+        entityType: "profile",
+        entityId: id,
+      },
+      request,
+    );
+    return NextResponse.json({ ok: true });
   } catch (error) {
     const message = error instanceof Error ? error.message : "Unauthorized";
     return NextResponse.json({ error: message }, { status: message === "Forbidden" ? 403 : 401 });

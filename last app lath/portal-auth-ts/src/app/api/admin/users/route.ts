@@ -33,7 +33,9 @@ export async function GET(request: Request) {
     const adminClient = createSupabaseAdminClient();
     const { data, error } = await adminClient
       .from("profiles")
-      .select("id,email,full_name,role,shop_id,is_active,team_scope,phone,username,manager_profile_id,updated_at")
+      .select(
+        "id,email,full_name,role,shop_id,is_active,team_scope,phone,username,manager_profile_id,department,job_title,account_notes,tags,join_date,employee_id,avatar_url,team_type,primary_team_id,updated_at",
+      )
       .order("updated_at", { ascending: false })
       .limit(300);
     if (error) return NextResponse.json({ error: error.message }, { status: 400 });

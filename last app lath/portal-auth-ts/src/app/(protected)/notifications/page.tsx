@@ -1,9 +1,10 @@
 import { requireAuth } from "@/lib/auth/require-auth";
+import { ALL_BASIC_PORTAL_ROLES } from "@/types/auth";
 import { PageHeader } from "@/components/ui/page-header";
 import { NotificationCenterClient } from "@/components/notifications/notification-center-client";
 
 export default async function NotificationsPage() {
-  await requireAuth(["agent", "editor", "admin", "super_admin", "shop_manager"]);
+  await requireAuth(ALL_BASIC_PORTAL_ROLES);
 
   return (
     <div>

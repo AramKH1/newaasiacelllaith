@@ -1,4 +1,28 @@
-export type AppRole = "agent" | "editor" | "admin" | "super_admin" | "shop_manager";
+export type AppRole =
+  | "agent"
+  | "editor"
+  | "admin"
+  | "super_admin"
+  | "shop_manager"
+  | "manager"
+  | "team_leader"
+  | "employee"
+  | "support"
+  | "moderator";
+
+/** All account types that can use standard employee-facing portal routes (SSR allow-list). */
+export const ALL_BASIC_PORTAL_ROLES: AppRole[] = [
+  "agent",
+  "editor",
+  "admin",
+  "super_admin",
+  "shop_manager",
+  "manager",
+  "team_leader",
+  "employee",
+  "support",
+  "moderator",
+];
 
 export interface UserProfile {
   id: string;

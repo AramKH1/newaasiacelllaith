@@ -1,3 +1,4 @@
+import { portalAuthDiagLog } from "@/lib/auth/auth-session-diagnostics";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 import { getSupabasePublicEnv } from "@/lib/supabase/public-config";
 import { UserProfile } from "@/types/auth";
@@ -61,6 +62,11 @@ export async function getUserProfile(): Promise<UserProfile | null> {
       const rows = (await res.json()) as unknown[];
       profile = rows[0] ?? null;
     } else {
+      portalAuthDiagLog("get_user_profile_rest_failed", {
+        userIdHint: user.id,
+        status: res.status,
+        path: "rest_profiles_bearer",
+      });
       error = true;
     }
   }
@@ -73,8 +79,23 @@ export async function getUserProfile(): Promise<UserProfile | null> {
       .single();
     profile = q.data;
     error = q.error;
+    if (q.error) {
+      portalAuthDiagLog("get_user_profile_supabase_fallback_error", {
+        userIdHint: user.id,
+        message: q.error.message,
+        code: q.error.code,
+      });
+    }
   }
 
-  if (error || !profile) return null;
+  if (error || !profile) {
+    portalAuthDiagLog("get_user_profile_null", {
+      userIdHint: user?.id ?? null,
+      hadError: Boolean(error),
+      roleHydration: "profiles_row_missing_or_denied",
+    });
+    return null;
+  }
+
   return profile as UserProfile;
 }

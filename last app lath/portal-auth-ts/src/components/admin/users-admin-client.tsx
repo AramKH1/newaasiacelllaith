@@ -25,7 +25,18 @@ type RoleHistory = {
   changed_at: string;
 };
 
-const roles: AppRole[] = ["agent", "editor", "admin", "super_admin", "shop_manager"];
+const roles: AppRole[] = [
+  "agent",
+  "editor",
+  "admin",
+  "super_admin",
+  "shop_manager",
+  "manager",
+  "team_leader",
+  "employee",
+  "support",
+  "moderator",
+];
 
 async function fetchJson<T>(url: string, init?: RequestInit): Promise<T> {
   const res = await fetch(url, { ...init, cache: "no-store" });

@@ -1,8 +1,9 @@
 import { requireAuth } from "@/lib/auth/require-auth";
+import { ALL_BASIC_PORTAL_ROLES } from "@/types/auth";
 import { PageHeader } from "@/components/ui/page-header";
 
 export default async function SettingsPage() {
-  const { profile } = await requireAuth(["agent", "editor", "admin", "super_admin", "shop_manager"]);
+  const { profile } = await requireAuth(ALL_BASIC_PORTAL_ROLES);
 
   return (
     <div>

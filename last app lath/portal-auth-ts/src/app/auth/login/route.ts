@@ -21,10 +21,10 @@ function compactAuthCookieValue(value: string) {
       expires_at: parsed.expires_at,
       expires_in: parsed.expires_in,
       token_type: parsed.token_type,
+      /** Never stash JWT/metadata "role" — app RBAC uses public.profiles only */
       user: {
         id: user.id,
         email: user.email,
-        role: user.role,
       },
     };
     return `base64-${Buffer.from(JSON.stringify(compact), "utf8").toString("base64")}`;

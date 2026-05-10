@@ -1,3 +1,4 @@
+import { portalAuthDiagLog } from "@/lib/auth/auth-session-diagnostics";
 import { createClient, type User } from "@supabase/supabase-js";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 import { getSupabasePublicEnv } from "@/lib/supabase/public-config";
@@ -43,13 +44,21 @@ async function loadProfileRow(userId: string, accessToken: string | undefined): 
     if (res.ok) {
       const rows = (await res.json()) as unknown[];
       profile = rows[0] ?? null;
+    } else {
+      portalAuthDiagLog("resolve_api_auth_rest_profiles_failed", { userId, status: res.status });
     }
   }
 
   if (!profile) {
     const supabase = await createSupabaseServerClient();
-    const { data } = await supabase.from("profiles").select(PROFILE_SELECT).eq("id", userId).single();
+    const { data, error } = await supabase.from("profiles").select(PROFILE_SELECT).eq("id", userId).single();
     profile = data;
+    if (error)
+      portalAuthDiagLog("resolve_api_auth_profiles_fallback_error", {
+        userId,
+        message: error.message,
+        code: error.code,
+      });
   }
 
   return (profile as UserProfile) ?? null;
@@ -78,10 +87,13 @@ export async function resolveApiAuth(request?: Request): Promise<ResolvedApiAuth
       data: { user: u },
       error,
     } = await supabase.auth.getUser();
-    if (error || !u) return { ok: false };
-    user = u;
-    accessToken = bearer;
-  } else {
+    if (!error && u) {
+      user = u;
+      accessToken = bearer;
+    }
+  }
+
+  if (!user?.id) {
     const cookieStore = await cookies();
     const supabase = await createSupabaseServerClient();
     const {
@@ -109,7 +121,13 @@ export async function resolveApiAuth(request?: Request): Promise<ResolvedApiAuth
   if (!user?.id) return { ok: false };
 
   const profile = await loadProfileRow(user.id, accessToken);
-  if (!profile) return { ok: false };
+  if (!profile) {
+    portalAuthDiagLog("resolve_api_auth_profile_missing", {
+      userId: user.id,
+      hadBearer: Boolean(bearer || accessToken),
+    });
+    return { ok: false };
+  }
 
   return { ok: true, userId: user.id, accessToken, profile };
 }

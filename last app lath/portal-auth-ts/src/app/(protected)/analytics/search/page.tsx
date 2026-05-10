@@ -3,7 +3,7 @@ import { createSupabaseServerClient } from "@/lib/supabase/server";
 import { PageHeader } from "@/components/ui/page-header";
 
 export default async function SearchAnalyticsPage() {
-  await requireAuth(["admin", "super_admin"]);
+  await requireAuth(["admin", "super_admin", "manager", "team_leader"]);
   const supabase = await createSupabaseServerClient();
 
   const [{ data: recent }, { data: zeroResults }, { data: slow }] = await Promise.all([

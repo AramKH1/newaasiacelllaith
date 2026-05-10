@@ -3,7 +3,7 @@ import { PageHeader } from "@/components/ui/page-header";
 import { getDashboardStats } from "@/lib/data/queries";
 
 export default async function AnalyticsPage() {
-  await requireAuth(["admin", "super_admin"]);
+  await requireAuth(["admin", "super_admin", "manager", "team_leader"]);
   const stats = await getDashboardStats();
 
   return (

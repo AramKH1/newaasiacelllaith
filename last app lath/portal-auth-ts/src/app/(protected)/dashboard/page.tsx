@@ -1,11 +1,12 @@
 import { requireAuth } from "@/lib/auth/require-auth";
+import { ALL_BASIC_PORTAL_ROLES } from "@/types/auth";
 import { getDashboardStats, getLatestArticles } from "@/lib/data/queries";
 import { PageHeader } from "@/components/ui/page-header";
 import { StatGrid } from "@/components/ui/stat-grid";
 import { ArticleCard } from "@/components/knowledge/article-card";
 
 export default async function DashboardPage() {
-  const { profile } = await requireAuth(["agent", "editor", "admin", "super_admin", "shop_manager"]);
+  const { profile } = await requireAuth(ALL_BASIC_PORTAL_ROLES);
   const stats = await getDashboardStats();
   const latestArticles = await getLatestArticles(4);
 

@@ -1,4 +1,5 @@
 import { requireAuth } from "@/lib/auth/require-auth";
+import { ALL_BASIC_PORTAL_ROLES } from "@/types/auth";
 import { PageHeader } from "@/components/ui/page-header";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 import { DecisionTreeLiveList } from "./decision-tree-live-list";
@@ -12,7 +13,7 @@ type DecisionTreeRow = {
 };
 
 export default async function DecisionTreeViewPage() {
-  await requireAuth(["agent", "editor", "admin", "super_admin", "shop_manager"]);
+  await requireAuth(ALL_BASIC_PORTAL_ROLES);
   const supabase = await createSupabaseServerClient();
   const { data } = await supabase
     .from("decision_trees")

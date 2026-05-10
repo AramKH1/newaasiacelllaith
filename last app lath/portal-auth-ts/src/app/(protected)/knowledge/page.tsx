@@ -1,4 +1,5 @@
 import { requireAuth } from "@/lib/auth/require-auth";
+import { ALL_BASIC_PORTAL_ROLES } from "@/types/auth";
 import { getCategoriesAndDomains } from "@/lib/data/queries";
 import { PageHeader } from "@/components/ui/page-header";
 import { ArticleCard } from "@/components/knowledge/article-card";
@@ -9,7 +10,7 @@ export default async function KnowledgeHomePage({
 }: {
   searchParams: Promise<{ q?: string; status?: string; lang?: string; category_id?: string; domain_id?: string }>;
 }) {
-  const { profile } = await requireAuth(["agent", "editor", "admin", "super_admin", "shop_manager"]);
+  const { profile } = await requireAuth(ALL_BASIC_PORTAL_ROLES);
   const params = await searchParams;
   const supabase = await createSupabaseServerClient();
   const lang = params.lang || "en";

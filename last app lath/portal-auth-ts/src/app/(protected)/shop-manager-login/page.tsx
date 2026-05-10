@@ -2,7 +2,7 @@ import { requireAuth } from "@/lib/auth/require-auth";
 import { PageHeader } from "@/components/ui/page-header";
 
 export default async function ShopManagerLoginPage() {
-  await requireAuth(["shop_manager", "admin", "super_admin"]);
+  await requireAuth(["shop_manager", "admin", "super_admin", "manager"]);
 
   return (
     <div>

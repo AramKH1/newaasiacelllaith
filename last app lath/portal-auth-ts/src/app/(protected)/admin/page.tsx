@@ -3,7 +3,7 @@ import { PageHeader } from "@/components/ui/page-header";
 import Link from "next/link";
 
 export default async function AdminPage() {
-  await requireAuth(["admin", "super_admin"]);
+  await requireAuth(["admin", "super_admin", "manager"]);
 
   return (
     <div>

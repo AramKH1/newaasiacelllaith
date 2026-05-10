@@ -1,4 +1,5 @@
 import { requireAuth } from "@/lib/auth/require-auth";
+import { ALL_BASIC_PORTAL_ROLES } from "@/types/auth";
 import { getArticleById } from "@/lib/data/queries";
 import { PageHeader } from "@/components/ui/page-header";
 import Link from "next/link";
@@ -11,7 +12,7 @@ export default async function ArticleDetailPage({
   params: Promise<{ id: string }>;
   searchParams: Promise<{ lang?: string }>;
 }) {
-  await requireAuth(["agent", "editor", "admin", "super_admin", "shop_manager"]);
+  await requireAuth(ALL_BASIC_PORTAL_ROLES);
   const { id } = await params;
   const s = await searchParams;
   const lang = s.lang || "en";

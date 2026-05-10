@@ -1,9 +1,10 @@
 import { requireAuth } from "@/lib/auth/require-auth";
+import { ALL_BASIC_PORTAL_ROLES } from "@/types/auth";
 import { PageHeader } from "@/components/ui/page-header";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 
 export default async function AppsDirectoryPage() {
-  await requireAuth(["agent", "editor", "admin", "super_admin", "shop_manager"]);
+  await requireAuth(ALL_BASIC_PORTAL_ROLES);
   const supabase = await createSupabaseServerClient();
   const { data } = await supabase
     .from("app_systems")
