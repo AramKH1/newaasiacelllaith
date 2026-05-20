@@ -98,8 +98,26 @@ export function EditorWorkspaceClient() {
   );
 }
 
+type ArticleTranslation = { lang_code: string; title: string | null; summary: string | null; body_markdown: string | null };
+type ArticleData = { id: string; code: string; title: string; summary: string | null; body_markdown: string | null; status: string; article_translations?: ArticleTranslation[] };
+
 function ArticleEditCard({ articleId, onSaved }: { articleId: string; onSaved: () => void }) {
   const [message, setMessage] = useState("");
+  const [article, setArticle] = useState<ArticleData | null>(null);
+  const [langInfo, setLangInfo] = useState<{ code: string; trans: ArticleTranslation | null }>({ code: "en", trans: null });
+
+  useEffect(() => {
+    fetch(`/api/kb/articles/${articleId}`)
+      .then((r) => r.json())
+      .then((d) => { setArticle(d); })
+      .catch(() => setMessage("Failed to load article"));
+  }, [articleId]);
+
+  useEffect(() => {
+    if (!article) return;
+    const trans = (article.article_translations || []).find((t) => t.lang_code === langInfo.code);
+    setLangInfo((prev) => ({ ...prev, trans: trans ?? null }));
+  }, [article, langInfo.code]);
 
   async function save(formData: FormData) {
     const payload = {
@@ -129,21 +147,23 @@ function ArticleEditCard({ articleId, onSaved }: { articleId: string; onSaved: (
     <div className="card">
       <h3 style={{ marginTop: 0 }}>Edit Article</h3>
       {message ? <p>{message}</p> : null}
-      <form action={save} style={{ display: "grid", gap: 8 }}>
-        <input name="title" placeholder="Title" required />
-        <input name="summary" placeholder="Summary" />
-        <textarea name="body_markdown" rows={6} placeholder="Body markdown" />
-        <select name="lang_code" defaultValue="en">
-          <option value="en">en</option>
-          <option value="ar">ar</option>
-          <option value="ku">ku</option>
-        </select>
-        <input name="translation_title" placeholder="Translation title" />
-        <input name="translation_summary" placeholder="Translation summary" />
-        <textarea name="translation_body_markdown" rows={6} placeholder="Translation body markdown" />
-        <input name="related_article_ids" placeholder="Related IDs comma separated" />
-        <button type="submit">Save Changes</button>
-      </form>
+      {!article ? <p className="muted">Loading article...</p> : (
+        <form action={save} style={{ display: "grid", gap: 8 }}>
+          <input name="title" placeholder="Title" required defaultValue={article.title} />
+          <input name="summary" placeholder="Summary" defaultValue={article.summary || ""} />
+          <textarea name="body_markdown" rows={6} placeholder="Body markdown" defaultValue={article.body_markdown || ""} />
+          <select name="lang_code" defaultValue={langInfo.code} onChange={(e) => setLangInfo((prev) => ({ ...prev, code: e.target.value }))}>
+            <option value="en">en</option>
+            <option value="ar">ar</option>
+            <option value="ku">ku</option>
+          </select>
+          <input name="translation_title" placeholder="Translation title" defaultValue={langInfo.trans?.title || ""} />
+          <input name="translation_summary" placeholder="Translation summary" defaultValue={langInfo.trans?.summary || ""} />
+          <textarea name="translation_body_markdown" rows={6} placeholder="Translation body markdown" defaultValue={langInfo.trans?.body_markdown || ""} />
+          <input name="related_article_ids" placeholder="Related IDs comma separated" />
+          <button type="submit">Save Changes</button>
+        </form>
+      )}
     </div>
   );
 }

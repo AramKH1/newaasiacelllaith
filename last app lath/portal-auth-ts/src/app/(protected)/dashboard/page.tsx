@@ -18,7 +18,6 @@ export default async function DashboardPage() {
           { label: "Articles", value: stats.articles },
           { label: "Shops", value: stats.shops },
           { label: "Systems", value: stats.systems },
-          { label: "Open Issues", value: stats.openIssues },
         ]}
       />
       <div style={{ marginTop: 16 }}>

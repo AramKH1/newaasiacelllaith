@@ -26,6 +26,12 @@ export async function GET(request: NextRequest) {
   const admin = createSupabaseAdminClient();
   const role = request.nextUrl.searchParams.get("role") || profile.role;
   const limit = Math.min(100, Math.max(1, Number(request.nextUrl.searchParams.get("limit") || "20")));
+  const allScope = request.nextUrl.searchParams.get("all") === "1";
+
+  if (allScope) {
+    const manageAuth = await requirePermissionForApi(request, "manage_settings", ["admin", "super_admin"]);
+    if (!manageAuth.ok) return manageAuth.response;
+  }
 
   const { data, error } = await admin
     .from("announcements")
@@ -37,6 +43,7 @@ export async function GET(request: NextRequest) {
   const rows = (data ?? []).filter((a: any) => {
     const targets: string[] = a.target_roles || [];
     const roleAllowed = !targets.length || targets.includes(role);
+    if (allScope) return roleAllowed;
     return roleAllowed && isActiveNow(a.starts_at, a.ends_at, a.is_active);
   });
   return NextResponse.json({ announcements: rows });

@@ -3,6 +3,7 @@ import { requireAdminContext, canAssignRoleBy } from "@/lib/auth/admin-guard";
 import { createSupabaseAdminClient } from "@/lib/supabase/admin";
 import { AppRole } from "@/types/auth";
 import { writeAuditEvent } from "@/lib/audit/logger";
+import { getSiteUrl } from "@/lib/site-url";
 
 type CreateUserBody = {
   email: string;
@@ -78,8 +79,6 @@ export async function POST(request: Request) {
         username: body.username ?? null,
         manager_profile_id: body.manager_profile_id ?? null,
         is_active: true,
-        created_by: ctx.requesterId,
-        updated_by: ctx.requesterId,
       });
       if (profileError) return NextResponse.json({ error: profileError.message }, { status: 400 });
 
@@ -94,21 +93,23 @@ export async function POST(request: Request) {
         return NextResponse.json({ error: historyError.message }, { status: 400 });
       }
 
-      await writeAuditEvent(
-        {
-          actorId: ctx.requesterId,
-          action: "user.create",
-          entityType: "profile",
-          entityId: created.user.id,
-          newData: {
-            email: body.email,
-            role: body.role,
-            shop_id: body.shop_id ?? null,
-            team_scope: body.team_scope ?? null,
+      try {
+        await writeAuditEvent(
+          {
+            actorId: ctx.requesterId,
+            action: "user.create",
+            entityType: "profile",
+            entityId: created.user.id,
+            newData: {
+              email: body.email,
+              role: body.role,
+              shop_id: body.shop_id ?? null,
+              team_scope: body.team_scope ?? null,
+            },
           },
-        },
-        request,
-      );
+          request,
+        );
+      } catch (_) { /* audit failure should not block user creation */ }
 
       return NextResponse.json({ ok: true, userId: created.user.id }, { status: 201 });
     }
@@ -117,7 +118,7 @@ export async function POST(request: Request) {
       return NextResponse.json({ error: "Cannot assign this role." }, { status: 403 });
     }
 
-    const inviteRedirectTo = `${process.env.NEXT_PUBLIC_SITE_URL || "http://localhost:3000"}/kb.html`;
+    const inviteRedirectTo = `${getSiteUrl()}/kb.html`;
     const { data: inviteData, error: inviteError } = await adminClient.auth.admin.inviteUserByEmail(body.email, {
       redirectTo: inviteRedirectTo,
       data: { full_name: body.full_name ?? null },
@@ -137,8 +138,6 @@ export async function POST(request: Request) {
       username: "username" in body ? body.username ?? null : null,
       manager_profile_id: "manager_profile_id" in body ? body.manager_profile_id ?? null : null,
       is_active: true,
-      created_by: ctx.requesterId,
-      updated_by: ctx.requesterId,
     });
     if (profileError) return NextResponse.json({ error: profileError.message }, { status: 400 });
 
@@ -153,21 +152,23 @@ export async function POST(request: Request) {
       return NextResponse.json({ error: historyError.message }, { status: 400 });
     }
 
-    await writeAuditEvent(
-      {
-        actorId: ctx.requesterId,
-        action: "user.invite",
-        entityType: "profile",
-        entityId: inviteData.user.id,
-        newData: {
-          email: body.email,
-          role: body.role,
-          shop_id: body.shop_id ?? null,
-          team_scope: body.team_scope ?? null,
+    try {
+      await writeAuditEvent(
+        {
+          actorId: ctx.requesterId,
+          action: "user.invite",
+          entityType: "profile",
+          entityId: inviteData.user.id,
+          newData: {
+            email: body.email,
+            role: body.role,
+            shop_id: body.shop_id ?? null,
+            team_scope: body.team_scope ?? null,
+          },
         },
-      },
-      request,
-    );
+        request,
+      );
+    } catch (_) { /* audit failure should not block invite */ }
 
     return NextResponse.json({ ok: true, userId: inviteData.user.id }, { status: 201 });
   } catch (error) {

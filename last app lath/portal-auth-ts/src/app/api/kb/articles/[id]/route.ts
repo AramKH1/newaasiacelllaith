@@ -21,7 +21,7 @@ export async function GET(request: NextRequest, { params }: { params: Promise<{ 
   const { data: article, error } = await supabase
     .from("articles")
     .select(
-      "id,code,title,summary,body_markdown,status,category_id,domain_id,tags,version,updated_at,article_translations(lang_code,title,summary,body_markdown),article_relations(related_article_id,articles!article_relations_related_article_id_fkey(id,title,code,status)),attachments(id,file_name,storage_path,content_type,size_bytes)",
+      "id,code,article_code,title,detail_title,path,excerpt,summary,body_markdown,status,category_id,domain_id,tags,version,has_attachment,script_en,script_ar,updated_at,article_translations(lang_code,title,summary,body_markdown)",
     )
     .eq("id", id)
     .single();
@@ -33,12 +33,14 @@ export async function GET(request: NextRequest, { params }: { params: Promise<{ 
   }
 
   const translation = (article.article_translations || []).find((t: any) => t.lang_code === lang);
+  const a = article as any;
   return NextResponse.json({
     article: {
       ...article,
+      code: a.code || a.article_code || String(a.id),
       title: translation?.title || article.title,
-      summary: translation?.summary || article.summary,
-      body_markdown: translation?.body_markdown || article.body_markdown,
+      summary: translation?.summary || (article as any).summary || (article as any).excerpt || "",
+      body_markdown: translation?.body_markdown || article.body_markdown || "",
     },
   });
 }
@@ -47,6 +49,7 @@ type UpdateArticleBody = {
   title?: string;
   summary?: string;
   body_markdown?: string;
+  path?: string | null;
   category_id?: string | null;
   domain_id?: string | null;
   tags?: string[];
@@ -76,6 +79,7 @@ export async function PATCH(request: NextRequest, { params }: { params: Promise<
   if (body.title !== undefined) patch.title = body.title;
   if (body.summary !== undefined) patch.summary = body.summary;
   if (body.body_markdown !== undefined) patch.body_markdown = body.body_markdown;
+  if (body.path !== undefined) patch.path = body.path;
   if (body.category_id !== undefined) patch.category_id = body.category_id;
   if (body.domain_id !== undefined) patch.domain_id = body.domain_id;
   if (body.tags !== undefined) patch.tags = body.tags;
@@ -122,4 +126,34 @@ export async function PATCH(request: NextRequest, { params }: { params: Promise<
   );
 
   return NextResponse.json({ article: updated });
+}
+
+export async function DELETE(request: NextRequest, { params }: { params: Promise<{ id: string }> }) {
+  const auth = await requirePermissionForApi(request, "delete_article", ["editor", "admin", "super_admin"]);
+  if (!auth.ok) return auth.response;
+  const { userId, profile } = auth;
+  const { id } = await params;
+  const supabase = createSupabaseAdminClient();
+
+  const { data: current, error: currentErr } = await supabase.from("articles").select("*").eq("id", id).single();
+  if (currentErr || !current) return NextResponse.json({ error: "Article not found" }, { status: 404 });
+
+  if (profile.role === "editor" && current.created_by !== userId) {
+    return NextResponse.json({ error: "Editors can only delete their own articles." }, { status: 403 });
+  }
+
+  const { error } = await supabase.from("articles").delete().eq("id", id);
+  if (error) return NextResponse.json({ error: error.message }, { status: 400 });
+
+  await writeArticleAudit(
+    {
+      actorId: userId,
+      action: "article.delete",
+      articleId: id,
+      oldData: current,
+    },
+    request,
+  );
+
+  return NextResponse.json({ ok: true });
 }

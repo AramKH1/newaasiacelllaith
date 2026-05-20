@@ -78,10 +78,6 @@ export async function PATCH(request: Request, { params }: { params: Promise<{ id
         p_profile_id: id,
         p_actor_id: ctx.requesterId,
         p_patch: patch,
-        p_client_context: {
-          ip: hints.ip,
-          user_agent: hints.userAgent,
-        },
       } as never,
     );
     if (rpcErr) return NextResponse.json({ error: rpcErr.message }, { status: 400 });
@@ -103,16 +99,18 @@ export async function PATCH(request: Request, { params }: { params: Promise<{ id
       hr.updated_by = ctx.requesterId;
       const { error: hrErr } = await adminClient.from("profiles").update(hr).eq("id", id);
       if (hrErr) return NextResponse.json({ error: hrErr.message }, { status: 400 });
-      await writeAuditEvent(
-        {
-          actorId: ctx.requesterId,
-          action: "user.update_hr",
-          entityType: "profile",
-          entityId: id,
-          newData: hr,
-        },
-        request,
-      );
+      try {
+        await writeAuditEvent(
+          {
+            actorId: ctx.requesterId,
+            action: "user.update_hr",
+            entityType: "profile",
+            entityId: id,
+            newData: hr,
+          },
+          request,
+        );
+      } catch (_) { /* audit failure should not block update */ }
     }
 
     return NextResponse.json({ ok: true, permission_version: pv });
@@ -136,15 +134,17 @@ export async function DELETE(request: Request, { params }: { params: Promise<{ i
     const adminClient = createSupabaseAdminClient();
     const { error } = await adminClient.auth.admin.deleteUser(id);
     if (error) return NextResponse.json({ error: error.message }, { status: 400 });
-    await writeAuditEvent(
-      {
-        actorId: ctx.requesterId,
-        action: "user.delete",
-        entityType: "profile",
-        entityId: id,
-      },
-      request,
-    );
+    try {
+      await writeAuditEvent(
+        {
+          actorId: ctx.requesterId,
+          action: "user.delete",
+          entityType: "profile",
+          entityId: id,
+        },
+        request,
+      );
+    } catch (_) { /* audit failure should not block delete */ }
     return NextResponse.json({ ok: true });
   } catch (error) {
     const message = error instanceof Error ? error.message : "Unauthorized";

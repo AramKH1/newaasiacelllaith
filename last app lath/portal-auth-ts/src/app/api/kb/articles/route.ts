@@ -24,10 +24,10 @@ export async function GET(request: NextRequest) {
   let qb = supabase
     .from("articles")
     .select(
-      "id,code,title,summary,status,category_id,domain_id,updated_at,article_translations(lang_code,title,summary)",
+      "id,code,article_code,title,detail_title,path,excerpt,summary,status,tags,version,has_attachment,script_en,script_ar,category_id,domain_id,updated_at,article_translations(lang_code,title,summary)",
     )
     .order("updated_at", { ascending: false })
-    .limit(100);
+    .limit(200);
 
   if (!effectiveAllowsUnpublishedArticleAccess(auth.effective.permissions)) qb = qb.eq("status", "published");
   if (status) qb = qb.eq("status", status);
@@ -42,8 +42,10 @@ export async function GET(request: NextRequest) {
     const translation = (row.article_translations || []).find((t: any) => t.lang_code === lang);
     return {
       ...row,
+      // code falls back to article_code for legacy rows
+      code: row.code || row.article_code || String(row.id),
       title: translation?.title || row.title,
-      summary: translation?.summary || row.summary,
+      summary: translation?.summary || row.summary || row.excerpt || "",
     };
   });
   return NextResponse.json({ articles: rows });
@@ -54,6 +56,7 @@ type CreateArticleBody = {
   title: string;
   summary?: string;
   body_markdown?: string;
+  path?: string | null;
   category_id?: string | null;
   domain_id?: string | null;
   tags?: string[];
@@ -78,6 +81,7 @@ export async function POST(request: NextRequest) {
     title: body.title,
     summary: body.summary ?? null,
     body_markdown: body.body_markdown ?? null,
+    path: body.path ?? null,
     category_id: body.category_id ?? null,
     domain_id: body.domain_id ?? null,
     tags: body.tags ?? [],

@@ -14,7 +14,14 @@
     "vercel:sync-env": "node scripts/sync-vercel-env.mjs --site-url https://portal-auth-ts.vercel.app",
     "vercel:sync-env:local-url": "node scripts/sync-vercel-env.mjs",
     "deploy:vercel": "npm run build && npx vercel deploy --prod --yes",
-    "deploy:vercel:preview": "npm run build && npx vercel deploy --yes"
+    "deploy:vercel:preview": "npm run build && npx vercel deploy --yes",
+    "package:release": "node scripts/package-release.mjs",
+    "test": "npm run guard:auth-canonical && npx tsc --noEmit && npm run build",
+    "test:smoke": "node scripts/smoke-test.mjs",
+    "test:smoke:auth": "node scripts/smoke-test-auth.mjs",
+    "test:smoke:cloud": "node scripts/smoke-test.mjs https://portal-auth-ts.vercel.app",
+    "test:smoke:cloud:auth": "node scripts/smoke-test-auth.mjs https://portal-auth-ts.vercel.app",
+    "deploy:cloud": "npm run build && npx vercel deploy --prod --yes"
   },
   "dependencies": {
     "@tanstack/react-query": "^5.90.2",

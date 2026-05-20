@@ -17,7 +17,6 @@ export async function POST(request: Request, { params }: { params: Promise<{ id:
     .from("articles")
     .update({
       status: "published",
-      published_at: new Date().toISOString(),
       updated_by: userId,
     })
     .eq("id", id)
@@ -25,15 +24,31 @@ export async function POST(request: Request, { params }: { params: Promise<{ id:
     .single();
   if (upErr || !updated) return NextResponse.json({ error: upErr?.message || "Failed" }, { status: 400 });
 
-  await writeArticleAudit(
-    {
-      actorId: userId,
-      action: "article.publish",
-      articleId: id,
-      oldData: current,
-      newData: updated,
-    },
-    request,
-  );
+  try {
+    await writeArticleAudit(
+      {
+        actorId: userId,
+        action: "article.publish",
+        articleId: id,
+        oldData: current,
+        newData: updated,
+      },
+      request,
+    );
+  } catch (_) { /* audit failure should not block publish */ }
+
+  // Notify the article editor that their article was approved
+  if (current.created_by && current.created_by !== userId) {
+    try {
+      await supabase.from("notifications").insert({
+        user_id: current.created_by,
+        title: "Article approved and published",
+        body: `Your article "${current.title || id}" has been approved and published.`,
+        type: "article_approved",
+        metadata: { article_id: id, approver_id: userId },
+      });
+    } catch (_) { /* notification failure should not block publish */ }
+  }
+
   return NextResponse.json({ article: updated });
 }

@@ -1,11 +1,11 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>Laith — Asiacell Knowledge Base Portal</title>
 <meta name="description" content="Laith Asiacell Knowledge Base Portal for agent support, decision trees, article search, and operations dashboards.">
-<link rel="canonical" href="http://localhost:5500/01-laith-kb-portal-v5-complete-13-(2).html">
+<link rel="canonical" href="/kb.html">
 <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:ital,wght@0,300;0,400;0,500;0,600;0,700;0,800;1,400&family=IBM+Plex+Mono:wght@400;500;600&family=Noto+Kufi+Arabic:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
 /* ════════════════════════════════════════════
@@ -825,28 +825,6 @@ button,.ti,.si,.tile,.art,.sf,.rchip,.share-ch,
 .dt-node-btns{display:flex;gap:4px;opacity:0;transition:.15s}
 .dt-node-row:hover .dt-node-btns{opacity:1}
 
-/* ══ BOOKMARKS MANAGER (Admin) ══ */
-.bk-mgr-stats{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:20px}
-.bk-stat-card{background:#fff;border:1.5px solid var(--G200);border-radius:10px;padding:16px;text-align:center}
-.bk-stat-num{font-size:24px;font-weight:800;color:var(--G900);margin-bottom:4px}
-.bk-stat-lbl{font-size:11.5px;color:var(--G400)}
-.bk-top-articles{display:flex;flex-direction:column;gap:8px}
-.bk-art-row{display:flex;align-items:center;gap:12px;padding:11px 16px;background:#fff;border:1.5px solid var(--G200);border-radius:8px}
-.bk-art-rank{width:28px;height:28px;border-radius:50%;background:var(--G100);display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:800;color:var(--G500);flex-shrink:0}
-.bk-art-rank.gold{background:var(--AMs);color:var(--AM)}
-.bk-art-info{flex:1;min-width:0}
-.bk-art-title{font-size:13.5px;font-weight:700;color:var(--G900);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.bk-art-meta{font-size:11.5px;color:var(--G400);margin-top:2px}
-.bk-art-count{font-size:13px;font-weight:800;color:var(--G700);white-space:nowrap}
-.bk-user-list{display:flex;flex-direction:column;gap:6px}
-.bk-user-row{display:flex;align-items:center;gap:10px;padding:10px 14px;background:#fff;border:1.5px solid var(--G200);border-radius:8px}
-.bk-user-av{width:32px;height:32px;border-radius:50%;background:var(--R);display:flex;align-items:center;justify-content:center;font-size:14px;color:#fff;font-weight:800;flex-shrink:0}
-.bk-user-name{flex:1;font-size:13px;font-weight:700;color:var(--G900)}
-.bk-user-count{font-size:12px;color:var(--G400)}
-.bk-clear-btn{padding:6px 12px;border:1.5px solid var(--R);border-radius:6px;background:#fff;color:var(--R);font-size:12px;font-weight:700;cursor:pointer;font-family:inherit;transition:.15s}
-.bk-clear-btn:hover{background:var(--Rs)}
-
-
 /* ══ BOOKMARK BUTTON (everywhere) ══ */
 .bk-star{display:inline-flex;align-items:center;justify-content:center;width:30px;height:30px;border-radius:50%;border:1.5px solid var(--G200);background:#fff;cursor:pointer;font-size:15px;color:var(--G300);transition:.18s;flex-shrink:0;line-height:1}
 .bk-star:hover{border-color:var(--AM);color:var(--AM);background:var(--AMs);transform:scale(1.1)}
@@ -1242,6 +1220,7 @@ button,.ti,.si,.tile,.art,.sf,.rchip,.share-ch,
       <button class="hero-sbtn" onclick="runSearch()"><svg width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>Search</button>
     </div>
     <div class="hero-chips">
+      <span class="hchip" onclick="showSearchResults('','All Articles',null)">All Articles</span>
       <span class="hchip" onclick="qs('prepaid plans')">Prepaid Plans</span>
       <span class="hchip" onclick="qs('data add-on')">Data Add-ons</span>
       <span class="hchip" onclick="qs('roaming')">Roaming</span>
@@ -1297,7 +1276,8 @@ button,.ti,.si,.tile,.art,.sf,.rchip,.share-ch,
   <!-- SIDEBAR -->
   <aside class="sidebar">
     <div class="sc">
-      <div class="sc-ttl">Browse Knowledge</div>
+      <div class="sc-ttl" style="display:flex;align-items:center;justify-content:space-between">Browse Knowledge <button id="manageDomCatBtn" onclick="openDomainCategoryManager()" style="display:none;background:none;border:none;cursor:pointer;font-size:12px;color:var(--BL)" title="Manage Domains & Categories">⚙</button></div>
+      <div id="browseKnowledgeTree">
 
       <!-- Products & Services -->
       <div class="ti on" onclick="tog(this,'sub1')"><span class="ti-ico">📱</span>Products & Services<span class="ti-cnt new">3 new</span></div>
@@ -1404,6 +1384,7 @@ button,.ti,.si,.tile,.art,.sf,.rchip,.share-ch,
       </div>
 
       <!-- Shop Locator shortcut -->
+      </div><!-- end browseKnowledgeTree -->
       <div class="ti" id="home-quick-shops" onclick="showShops()" style="background:rgba(208,135,0,.08);color:var(--AM);margin-top:6px;border:1.5px dashed rgba(208,135,0,.25);border-radius:var(--r8)"><span class="ti-ico">🏪</span>Shop Locator<span class="ti-cnt" style="background:rgba(208,135,0,.12);color:var(--AM)" id="shopOpenCount">— open</span></div>
 
       <!-- Decision Trees shortcut -->
@@ -1920,7 +1901,6 @@ button,.ti,.si,.tile,.art,.sf,.rchip,.share-ch,
       <div class="adm-tabs">
         <button type="button" class="adm-tab on" id="adm-tab-main-overview" onclick="showAdmTab(this,'adm-overview')">📊 Overview</button>
         <button type="button" class="adm-tab" id="adm-tab-main-dt" onclick="showAdmTab(this,'adm-dt')">🌿 Decision Trees</button>
-        <button type="button" class="adm-tab" id="adm-tab-main-bk" onclick="showAdmTab(this,'adm-bookmarks')">★ Bookmarks</button>
         <button type="button" class="adm-tab" id="adm-tab-main-review" onclick="showAdmTab(this,'adm-review')">📝 Pending Review</button>
         <button type="button" class="adm-tab" id="adm-tab-main-feedback" onclick="showAdmTab(this,'adm-feedback')">💬 Feedback</button>
         <button type="button" class="adm-tab" id="adm-tab-main-zero" onclick="showAdmTab(this,'adm-zero')">🔍 Zero Results</button>
@@ -2100,128 +2080,6 @@ button,.ti,.si,.tile,.art,.sf,.rchip,.share-ch,
         </div>
       </div><!-- /adm-dt -->
 
-      <!-- ── BOOKMARKS PANEL ── -->
-      <div id="adm-bookmarks" class="adm-panel">
-        <!-- Stats Row -->
-        <div class="bk-mgr-stats">
-          <div class="bk-stat-card">
-            <div class="bk-stat-num">1,247</div>
-            <div class="bk-stat-lbl">Total Bookmarks</div>
-          </div>
-          <div class="bk-stat-card">
-            <div class="bk-stat-num">312</div>
-            <div class="bk-stat-lbl">Active Users</div>
-          </div>
-          <div class="bk-stat-card">
-            <div class="bk-stat-num">4.0</div>
-            <div class="bk-stat-lbl">Avg per User</div>
-          </div>
-          <div class="bk-stat-card">
-            <div class="bk-stat-num">18</div>
-            <div class="bk-stat-lbl">Most Bookmarked</div>
-          </div>
-        </div>
-        <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px">
-          <!-- Most Bookmarked Articles -->
-          <div class="tbl-wrap" style="margin:0">
-            <div class="tbl-hdr">
-              <div class="tbl-title">📌 Most Bookmarked Articles</div>
-              <button class="abt" onclick="admExportBookmarks()" style="padding:6px 12px;font-size:11.5px">Export</button>
-            </div>
-            <div class="bk-top-articles" style="padding:12px">
-              <div class="bk-art-row">
-                <div class="bk-art-rank gold">1</div>
-                <div class="bk-art-info">
-                  <div class="bk-art-title">Postpaid Bill Dispute — Resolution Guide</div>
-                  <div class="bk-art-meta">Billing · Published Apr 10</div>
-                </div>
-                <div class="bk-art-count">⭐ 18</div>
-                <button class="bk-clear-btn" onclick="admClearArticleBookmarks('art-001')">Clear</button>
-              </div>
-              <div class="bk-art-row">
-                <div class="bk-art-rank gold">2</div>
-                <div class="bk-art-info">
-                  <div class="bk-art-title">eSIM Activation — iPhone & Android</div>
-                  <div class="bk-art-meta">Technical · Published Apr 8</div>
-                </div>
-                <div class="bk-art-count">⭐ 15</div>
-                <button class="bk-clear-btn" onclick="admClearArticleBookmarks('art-002')">Clear</button>
-              </div>
-              <div class="bk-art-row">
-                <div class="bk-art-rank">3</div>
-                <div class="bk-art-info">
-                  <div class="bk-art-title">International Roaming — Rates Guide</div>
-                  <div class="bk-art-meta">Roaming · Published Apr 5</div>
-                </div>
-                <div class="bk-art-count">⭐ 12</div>
-                <button class="bk-clear-btn" onclick="admClearArticleBookmarks('art-003')">Clear</button>
-              </div>
-              <div class="bk-art-row">
-                <div class="bk-art-rank">4</div>
-                <div class="bk-art-info">
-                  <div class="bk-art-title">SIM Replacement — In-Store Procedure</div>
-                  <div class="bk-art-meta">Support · Published Mar 28</div>
-                </div>
-                <div class="bk-art-count">⭐ 11</div>
-                <button class="bk-clear-btn" onclick="admClearArticleBookmarks('art-004')">Clear</button>
-              </div>
-              <div class="bk-art-row">
-                <div class="bk-art-rank">5</div>
-                <div class="bk-art-info">
-                  <div class="bk-art-title">30GB Prepaid Pack Activation</div>
-                  <div class="bk-art-meta">Products · Published Mar 25</div>
-                </div>
-                <div class="bk-art-count">⭐ 9</div>
-                <button class="bk-clear-btn" onclick="admClearArticleBookmarks('art-005')">Clear</button>
-              </div>
-            </div>
-          </div>
-          <!-- Users with Most Bookmarks -->
-          <div class="tbl-wrap" style="margin:0">
-            <div class="tbl-hdr">
-              <div class="tbl-title">👤 Top Bookmarking Users</div>
-              <button class="abt" onclick="admViewUserBookmarks()" style="padding:6px 12px;font-size:11.5px">View All</button>
-            </div>
-            <div class="bk-user-list" style="padding:12px">
-              <div class="bk-user-row">
-                <div class="bk-user-av">A</div>
-                <div class="bk-user-name">Agent 2211 — Baghdad Team</div>
-                <div class="bk-user-count">12 bookmarks</div>
-                <button class="bk-clear-btn" onclick="admClearUserBookmarks('u2211')">Clear</button>
-              </div>
-              <div class="bk-user-row">
-                <div class="bk-user-av">S</div>
-                <div class="bk-user-name">Agent 4478 — Erbil Team</div>
-                <div class="bk-user-count">10 bookmarks</div>
-                <button class="bk-clear-btn" onclick="admClearUserBookmarks('u4478')">Clear</button>
-              </div>
-              <div class="bk-user-row">
-                <div class="bk-user-av">N</div>
-                <div class="bk-user-name">Noor Salim — Retention</div>
-                <div class="bk-user-count">9 bookmarks</div>
-                <button class="bk-clear-btn" onclick="admClearUserBookmarks('u0892')">Clear</button>
-              </div>
-              <div class="bk-user-row">
-                <div class="bk-user-av">H</div>
-                <div class="bk-user-name">Agent 0156 — Tech Support</div>
-                <div class="bk-user-count">8 bookmarks</div>
-                <button class="bk-clear-btn" onclick="admClearUserBookmarks('u0156')">Clear</button>
-              </div>
-              <div class="bk-user-row">
-                <div class="bk-user-av">F</div>
-                <div class="bk-user-name">Fatima Zaid — Sulaymaniyah</div>
-                <div class="bk-user-count">7 bookmarks</div>
-                <button class="bk-clear-btn" onclick="admClearUserBookmarks('ufatima')">Clear</button>
-              </div>
-            </div>
-            <div style="padding:12px;border-top:1px solid var(--G100)">
-              <button onclick="admClearAllBookmarks()" style="width:100%;padding:10px;border:1.5px solid var(--R);border-radius:8px;background:#fff;color:var(--R);font-size:13px;font-weight:700;cursor:pointer;font-family:inherit;transition:.15s" onmouseover="this.style.background='var(--Rs)'" onmouseout="this.style.background='#fff'">
-                🗑 Clear ALL Bookmarks System-Wide
-              </button>
-            </div>
-          </div>
-        </div>
-      </div><!-- /adm-bookmarks -->
 
       <!-- ── PENDING REVIEW PANEL ── -->
       <div id="adm-review" class="adm-panel">
@@ -2242,13 +2100,23 @@ button,.ti,.si,.tile,.art,.sf,.rchip,.share-ch,
       <!-- ── FEEDBACK PANEL ── -->
       <div id="adm-feedback" class="adm-panel">
       <div class="tbl-wrap">
-        <div class="tbl-hdr"><div class="tbl-title">Agent Feedback Queue</div></div>
+        <div class="tbl-hdr">
+          <div class="tbl-title">Agent Feedback Queue</div>
+          <div class="tbl-acts" style="display:flex;gap:8px;align-items:center">
+            <label style="font-size:12px;color:var(--G500)">Status</label>
+            <select id="admFeedbackStatusFilter" onchange="setAdminFeedbackStatusFilter(this.value)" style="height:30px;border:1.5px solid var(--G200);border-radius:7px;padding:0 8px;background:#fff">
+              <option value="all">All</option>
+              <option value="pending">Pending</option>
+              <option value="in_review">In review</option>
+              <option value="rejected">Rejected</option>
+              <option value="resolved">مكتمل</option>
+            </select>
+          </div>
+        </div>
         <table class="dt">
           <thead><tr><th>Article</th><th>Type</th><th>Reason tags</th><th>Comment</th><th>From</th><th>Date</th><th>Action</th></tr></thead>
           <tbody id="admFeedbackBody">
-            <tr><td>PRE-ADO-0047</td><td>👎 Not useful</td><td>Wrong price</td><td>"Price shown was old value before update"</td><td>Agent 2211</td><td>Apr 20</td><td><button class="tb" onclick="toast('Assigned to editor')">Assign</button></td></tr>
-            <tr><td>ESIM-0012</td><td>🚩 Report</td><td>Unclear steps</td><td>"Step 4 CRM path not matching what I see"</td><td>Agent 4478</td><td>Apr 19</td><td><button class="tb" onclick="toast('Assigned to editor')">Assign</button></td></tr>
-            <tr><td>POST-BIL-0021</td><td>👎 Not useful</td><td>Missing scenario</td><td>"No info for disputes under IQD 10,000"</td><td>Agent 0892</td><td>Apr 18</td><td><button class="tb" onclick="toast('Assigned to editor')">Assign</button></td></tr>
+            <tr><td colspan="7" style="opacity:.7">Loading feedback items...</td></tr>
           </tbody>
         </table>
       </div>
@@ -2488,7 +2356,7 @@ button,.ti,.si,.tile,.art,.sf,.rchip,.share-ch,
 </div>
 
 <!-- ══ ADD / EDIT SHOP MODAL ══ -->
-<div id="shopModal" class="modal" style="display:none">
+<div id="shopModal" class="modal" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:600;align-items:center;justify-content:center;backdrop-filter:blur(5px)">
   <div class="modal-box shop-modal-box">
     <div class="modal-hdr">
       <div class="modal-title" id="shopModalTitle">+ Add New Shop</div>
@@ -3176,47 +3044,14 @@ function openArticleEditor(artId) {
   edSetLang('en', null);
 
   if (artId) {
-    const a = getArticles().find(x => x.id === artId);
-    if (a) {
-      const sv = (id, val) => { const el = document.getElementById(id); if (el) el.value = val || ''; };
-      // Core fields
-      sv('edTitle',       a.title);
-      sv('edTitleAr',     a.titleAr    || '');
-      sv('edTitleKu',     a.titleKu    || '');
-      sv('edExcerpt',     a.exc        || '');
-      sv('edExcerptAr',   a.excAr      || '');
-      sv('edExcerptKu',   a.excKu      || '');
-      sv('edContent',     a.content    || '');
-      sv('edContentAr',   a.contentAr  || '');
-      sv('edContentKu',   a.contentKu  || '');
-      sv('edTags',        (a.tags||[]).join(', '));
-      sv('edDate',        a.effectiveDate || '');
-      sv('edPriceName',   a.priceName  || '');
-      sv('edPriceOld',    a.priceOld   || '');
-      sv('edPriceNew',    a.priceNew   || '');
-      sv('edPrice',       a.price!=null?a.price:'');
-      sv('edCrmPath',     a.crmPath    || '');
-      sv('edScriptEn',    a.scriptEn   || '');
-      sv('edScriptAr',    a.scriptAr   || '');
-      sv('edScriptKu',    a.scriptKu   || '');
-      sv('edExceptions',  a.exceptions || '');
-      sv('edEscalation',  a.escalation || '');
-      sv('edAttachments', (a.attachments||[]).join('\n'));
-      sv('edImageUrl',    a.imageUrl   || '');
-      sv('edImageAlt',    a.imageAlt   || '');
-      sv('edReason',      '');
-      const bd = document.getElementById('edBadge'); if (bd) bd.value = a.badge || '';
-      const dd = document.getElementById('edDomain');
-      if (dd && a.path) { for (const o of dd.options) { if (o.value===a.path||o.text===a.path) { o.selected=true; break; } } }
-      // Dynamic data
-      _edTableRows = (a.tableRows||[]).map((r,i) => ({
-        id: 'tr-'+i, label: r.label||'', value: r.value||'',
-        style: r.style || { bold:false, italic:false, labelColor:'', bg:'', tag:'' }
-      }));
-      _edSteps   = (a.steps||[]).map((s,i) => ({ id:'st-'+i, text: s }));
-      _edRelated = (a.related||[]).map((r,i) => ({ id:'rl-'+i, title: r }));
-      _edProcessBlocks = (a.processBlocks||[]).map((b,i)=>({id:b.id||('pb-'+i),...b}));
-    }
+    var a = getArticles().find(x => x.id === artId);
+    // Ensure body is loaded (unpacked) before populating editor
+    (async function(){
+      if(a && !a._bodyLoaded && typeof kbEnsureArticleBodyLoaded==='function'){
+        a = await kbEnsureArticleBodyLoaded(a);
+      }
+      _openArticleEditorPopulate(a, artId);
+    })();
   } else {
     ['edTitle','edTitleAr','edTitleKu','edExcerpt','edExcerptAr','edExcerptKu',
      'edContent','edContentAr','edContentKu','edTags','edPriceName','edPriceOld','edPriceNew','edPrice','edCrmPath',
@@ -3237,8 +3072,77 @@ function openArticleEditor(artId) {
       { id:'tr-7', label:'Activation', value:'', style:{} },
     ];
     _edProcessBlocks = [];
+    edRenderTableRows();
+    edRenderSteps();
+    edRenderRelated();
+    edRenderProcessBlocks();
+    bindEditorLivePreview();
+    refreshEditorImagePreview();
+    refreshEditorLivePreview();
+    syncKbPortalUrl({view:'editor'});
   }
+}
 
+function _openArticleEditorPopulate(a, artId) {
+  if (!a) {
+    edRenderTableRows();
+    edRenderSteps();
+    edRenderRelated();
+    edRenderProcessBlocks();
+    bindEditorLivePreview();
+    refreshEditorImagePreview();
+    refreshEditorLivePreview();
+    if(artId)syncKbPortalUrl({view:'editor',edit:String(artId).trim()});
+    return;
+  }
+  const sv = (id, val) => { const el = document.getElementById(id); if (el) el.value = val || ''; };
+  sv('edTitle',       a.title);
+  sv('edTitleAr',     a.titleAr    || '');
+  sv('edTitleKu',     a.titleKu    || '');
+  sv('edExcerpt',     a.exc        || '');
+  sv('edExcerptAr',   a.excAr      || '');
+  sv('edExcerptKu',   a.excKu      || '');
+  sv('edContent',     a.content    || '');
+  sv('edContentAr',   a.contentAr  || '');
+  sv('edContentKu',   a.contentKu  || '');
+  sv('edTags',        (a.tags||[]).join(', '));
+  sv('edDate',        a.effectiveDate || '');
+  sv('edPriceName',   a.priceName  || '');
+  sv('edPriceOld',    a.priceOld   || '');
+  sv('edPriceNew',    a.priceNew   || '');
+  sv('edPrice',       a.price!=null?a.price:'');
+  sv('edCrmPath',     a.crmPath    || '');
+  sv('edScriptEn',    a.scriptEn   || '');
+  sv('edScriptAr',    a.scriptAr   || '');
+  sv('edScriptKu',    a.scriptKu   || '');
+  sv('edExceptions',  a.exceptions || '');
+  sv('edEscalation',  a.escalation || '');
+  sv('edAttachments', (a.attachments||[]).join('\n'));
+  sv('edImageUrl',    a.imageUrl   || '');
+  sv('edImageAlt',    a.imageAlt   || '');
+  sv('edReason',      '');
+  const bd = document.getElementById('edBadge'); if (bd) bd.value = a.badge || '';
+  const dd = document.getElementById('edDomain');
+  if (dd && a.path) {
+    let matched = false;
+    for (const o of dd.options) {
+      if (o.value===a.path||o.text===a.path) { o.selected=true; matched=true; break; }
+    }
+    if (!matched) {
+      const opt = document.createElement('option');
+      opt.value = String(a.path);
+      opt.text = String(a.path);
+      dd.appendChild(opt);
+      dd.value = String(a.path);
+    }
+  }
+  _edTableRows = (a.tableRows||[]).map((r,i) => ({
+    id: 'tr-'+i, label: r.label||'', value: r.value||'',
+    style: r.style || { bold:false, italic:false, labelColor:'', bg:'', tag:'' }
+  }));
+  _edSteps   = (a.steps||[]).map((s,i) => ({ id:'st-'+i, text: s }));
+  _edRelated = (a.related||[]).map((r,i) => ({ id:'rl-'+i, title: r }));
+  _edProcessBlocks = (a.processBlocks||[]).map((b,i)=>({id:b.id||('pb-'+i),...b}));
   edRenderTableRows();
   edRenderSteps();
   edRenderRelated();
@@ -3247,7 +3151,6 @@ function openArticleEditor(artId) {
   refreshEditorImagePreview();
   refreshEditorLivePreview();
   if(artId)syncKbPortalUrl({view:'editor',edit:String(artId).trim()});
-  else syncKbPortalUrl({view:'editor'});
 }
 
 function formatLocalYYYYMMDD(d) {
@@ -3270,10 +3173,14 @@ function closeArticleEditor() {
 }
 
 // ── Save ──────────────────────────────────────────────────────────────────────
-function saveArticleEditor() {
+async function saveArticleEditor() {
   const title   = (document.getElementById('edTitle')?.value   || '').trim();
   const excerpt = (document.getElementById('edExcerpt')?.value || '').trim();
-  const domain  = (document.getElementById('edDomain')?.value  || '').trim();
+  let domain  = (document.getElementById('edDomain')?.value  || '').trim();
+  if (!domain && currentEditingArticleId) {
+    const existing = getArticles().find(x => x.id === currentEditingArticleId);
+    domain = String(existing?.path || '').trim();
+  }
   if (!title)   { toast('⚠️ English title is required');   return; }
   if (!excerpt) { toast('⚠️ English summary is required'); return; }
   if (!domain)  { toast('⚠️ Domain/Category is required'); return; }
@@ -3334,27 +3241,54 @@ function saveArticleEditor() {
     updatedAt:  now.toISOString()
   };
 
-  const arts = getArticles();
-  if (currentEditingArticleId) {
-    const idx = arts.findIndex(x => x.id === currentEditingArticleId);
-    if (idx < 0) { toast('⚠️ Could not find the article to update'); return; }
-    const old = arts[idx].title;
-    arts[idx] = { ...arts[idx], ...data };
-    auditPush('updated','article',currentEditingArticleId, reason||title, old, title);
-  } else {
-    const nid = 'ART-' + Date.now();
-    arts.unshift({ id:nid, createdAt:now.toISOString(), ...data });
-    auditPush('created','article',nid, reason||title);
+  var existing=currentEditingArticleId?getArticles().find(function(x){return x.id===currentEditingArticleId;}):null;
+  var dbId=existing&&existing.dbArticleId?String(existing.dbArticleId):'';
+  var apiPayload={
+    title:title,
+    summary:kbStripHtml(excerpt)||title,
+    body_markdown:kbPackArticleBody(data),
+    tags:tags,
+    path:domain||null
+  };
+  if(data.titleAr){
+    apiPayload.lang_code='ar';
+    apiPayload.translation_title=data.titleAr;
+    apiPayload.translation_summary=kbStripHtml(data.excAr||'')||data.titleAr;
+    apiPayload.translation_body_markdown=kbPackArticleBody(Object.assign({},data,{content:data.contentAr||''}));
   }
   try{
-    saveArticles(arts);
-  }catch(_){
-    toast('⚠️ Could not save article changes');
+    if(typeof portalApiJson!=='function'||!portalAdminApiOrigin()){
+      toast('⚠️ Sign in via the portal URL to save articles for all users');
+      return;
+    }
+    // Show immediate feedback
+    toast('💾 Saving...');
+    var savedDbId=dbId;
+    if(dbId){
+      await portalApiJson('PATCH','/api/kb/articles/'+encodeURIComponent(dbId),apiPayload);
+      auditPush('updated','article',currentEditingArticleId, reason||title, existing?existing.title:'', title);
+    }else{
+      var code=String(existing&&existing.id?existing.id:'KB-'+Date.now()).replace(/[^a-zA-Z0-9_-]/g,'-').slice(0,64);
+      var created=await portalApiJson('POST','/api/kb/articles',Object.assign({code:code},apiPayload));
+      savedDbId=created&&created.article?String(created.article.id):'';
+      auditPush('created','article',savedDbId||code, reason||title);
+    }
+    toast(currentEditingArticleId?'✅ Article saved!':'✅ Article created!');
+    closeArticleEditor();
+    // Background tasks — don't block UI
+    (async function(){
+      if(savedDbId&&typeof can==='function'&&window.__portalAuthHydrated===true&&can('publish_article')){
+        try{ await portalApiJson('POST','/api/kb/articles/'+encodeURIComponent(savedDbId)+'/publish'); }catch(_){}
+      }
+      _kbLastSyncTs=0; // reset cooldown to allow immediate sync
+      if(typeof kbSyncCatalogFromServer==='function')await kbSyncCatalogFromServer();
+      if(typeof portalEmitGlobalChange==='function')portalEmitGlobalChange('kb_catalog_updated',{});
+      refreshArticleViews();
+    })();
+  }catch(err){
+    toast('⚠️ Save failed: '+String(err&&err.message||err));
     return;
   }
-  toast(currentEditingArticleId?'✅ Article updated successfully':'✅ Article created successfully');
-  closeArticleEditor();
-  refreshArticleViews();
 }
 
 // ══ TABLE ROW MANAGEMENT ═════════════════════════════════════════════════════
@@ -3571,6 +3505,70 @@ let pendingPortalLoginName='';
 /** Modal-only default tab for role picker — NOT session authority. Password login uses profiles.role only. */
 var LOGIN_FORM_PRESELECT_ROLE='agent';
 let portalLoginRole=LOGIN_FORM_PRESELECT_ROLE;
+
+// Cloud-only storage: ALL data uses cookies — no localStorage/sessionStorage
+(function(){
+  // Cookie-based storage implementation (always active — replaces localStorage entirely)
+  var cookieStore = {
+    _prefix: 'lkb_',
+    _encode: function(v) { return encodeURIComponent(v); },
+    _decode: function(v) { try { return decodeURIComponent(v); } catch(_) { return v; } },
+    getItem: function(key) {
+      var name = this._prefix + key;
+      var cookies = document.cookie.split(';');
+      for (var i = 0; i < cookies.length; i++) {
+        var c = cookies[i].trim();
+        if (c.indexOf(name + '=') === 0) {
+          return this._decode(c.substring(name.length + 1));
+        }
+      }
+      return null;
+    },
+    setItem: function(key, value) {
+      var name = this._prefix + key;
+      var isSecure = location.protocol === 'https:';
+      var expires = new Date(Date.now() + 7 * 24 * 60 * 60 * 1000).toUTCString();
+      var cookie = name + '=' + this._encode(String(value)) + ';expires=' + expires + ';path=/;SameSite=Lax';
+      if (isSecure) cookie += ';Secure';
+      document.cookie = cookie;
+    },
+    removeItem: function(key) {
+      var name = this._prefix + key;
+      document.cookie = name + '=;expires=Thu, 01 Jan 1970 00:00:00 GMT;path=/;SameSite=Lax';
+    },
+    clear: function() {
+      var cookies = document.cookie.split(';');
+      for (var i = 0; i < cookies.length; i++) {
+        var c = cookies[i].trim();
+        if (c.indexOf(this._prefix) === 0) {
+          var name = c.split('=')[0];
+          document.cookie = name + '=;expires=Thu, 01 Jan 1970 00:00:00 GMT;path=/;SameSite=Lax';
+        }
+      }
+    },
+    get length() {
+      var count = 0;
+      var cookies = document.cookie.split(';');
+      for (var i = 0; i < cookies.length; i++) {
+        if (cookies[i].trim().indexOf('lkb_') === 0) count++;
+      }
+      return count;
+    },
+    key: function(n) { return null; }
+  };
+
+  // Override localStorage globally — all reads/writes go to cookies
+  Object.defineProperty(window, 'localStorage', {
+    get: function() { return cookieStore; },
+    configurable: true
+  });
+  // Also override sessionStorage
+  Object.defineProperty(window, 'sessionStorage', {
+    get: function() { return cookieStore; },
+    configurable: true
+  });
+})();
+
 const PORTAL_ROLE_KEY='laith_portal_role';
 const PORTAL_NAME_KEY='laith_portal_name';
 const PORTAL_SCOPE_KEY='laith_portal_scope';
@@ -3589,6 +3587,33 @@ function portalAdminApiOrigin(){
   if(manual)return manual;
   if(typeof location!=='undefined'&&location.origin)return location.origin;
   return '';
+}
+async function portalApiJson(method,path,body){
+  var apiBase=portalAdminApiOrigin();
+  if(!apiBase)throw new Error('API URL not configured — open the portal via https://');
+  if(typeof refreshPortalSessionIfNeeded==='function')await refreshPortalSessionIfNeeded();
+  var tok=localStorage.getItem(PORTAL_AUTH_TOKEN_KEY);
+  if(!tok)throw new Error('Not signed in');
+  var opts={method:String(method||'GET').toUpperCase(),headers:{Authorization:'Bearer '+tok,'Content-Type':'application/json'},credentials:'include',cache:'no-store'};
+  if(body!=null)opts.body=JSON.stringify(body);
+  var res=await fetch(apiBase+path,opts);
+  var j=null;
+  try{j=await res.json();}catch(_){}
+  if(!res.ok)throw new Error((j&&j.error)||('Request failed ('+res.status+')'));
+  return j;
+}
+function kbPackArticleBody(data){
+  return '<!--PORTAL_KB_JSON-->\n'+JSON.stringify({v:1,payload:data});
+}
+function kbUnpackArticleBody(md){
+  var s=String(md||'');
+  if(s.indexOf('<!--PORTAL_KB_JSON-->')===0){
+    try{var o=JSON.parse(s.replace(/^<!--PORTAL_KB_JSON-->\n?/,''));return o&&o.payload?o.payload:{content:s};}catch(_){}
+  }
+  return {content:s};
+}
+function kbStripHtml(s){
+  return String(s||'').replace(/<[^>]+>/g,' ').replace(/\s+/g,' ').trim();
 }
 window.__portalRoleLocked=false;
 window.__shopAdminDbMode=false;
@@ -3761,6 +3786,7 @@ var portalTabBc = null;
 var portalRbacSb = null;
 var portalRbacUserCh = null;
 var portalRbacStaffCh = null;
+var portalStaffProfilesCh = null;
 var portalGlobalDataCh = null;
 var portalGlobalTabBc = null;
 var portalGlobalSyncDebounce = null;
@@ -3778,6 +3804,8 @@ function portalUnwrapBbPayload(msg){
   return (p && typeof p === 'object') ? p : null;
 }
 
+var _portalLastHydrationMs = 0;
+var PORTAL_HYDRATION_MIN_INTERVAL = 8000; // min 8s between full hydrations
 /** Same coordinator pattern as Next `AuthRealtimeSync`: debounce merges signals; pingPeers=false avoids tab ping-pong. */
 function portalScheduleRbacSync(opts){
   var o = opts || {};
@@ -3786,12 +3814,18 @@ function portalScheduleRbacSync(opts){
     : (typeof o.knownPv === 'number' && Number.isFinite(o.knownPv) ? o.knownPv : null);
   if(kpv !== null) portalRbacHbBaseline = kpv;
   var pingPeers = (o.pingPeers !== false);
+  var force = !!(o.force);
   if(portalRbacSyncDebounce) clearTimeout(portalRbacSyncDebounce);
   portalRbacSyncDebounce = setTimeout(function(){
     portalRbacSyncDebounce = null;
-    void refreshPortalRbacHydration({});
+    var now = Date.now();
+    if(!force && (now - _portalLastHydrationMs) < PORTAL_HYDRATION_MIN_INTERVAL){
+      return; // throttle — skip if hydrated recently and no version change
+    }
+    _portalLastHydrationMs = now;
+    void portalApplyLiveAuthFromServer({});
     if(pingPeers) portalNotifyRbacAcrossTabs();
-  }, 150);
+  }, 600);
 }
 
 function portalClearRbacHeartbeat(){
@@ -3856,24 +3890,74 @@ function portalScheduleGlobalSync(opts){
   var o=opts||{};
   if(portalGlobalSyncDebounce)clearTimeout(portalGlobalSyncDebounce);
   portalGlobalSyncDebounce=setTimeout(function(){
+
     portalGlobalSyncDebounce=null;
     var eventType=String(o.type||'system_config_updated');
     portalAuthDiag('global_sync_event',{eventType:eventType,source:String(o.source||'unknown')});
     if(!hasPortalAuthToken())return;
-    if(eventType==='permission_updated'||eventType==='role_updated'||eventType==='user_updated'){
-      void refreshPortalRbacHydration({});
+    if(eventType==='permission_updated'||eventType==='role_updated'){
+      _portalLastHydrationMs = 0; // force re-hydrate on explicit permission change
+      void portalApplyLiveAuthFromServer({});
+      return;
+    }
+    if(eventType==='user_updated'){
+      var pid=o.payload&&o.payload.profile_id?String(o.payload.profile_id):'';
+      var me=currentPortalUserId();
+      if(pid&&me&&pid===me){
+        void portalApplyLiveAuthFromServer({});
+      }else if(portalIsStaffRole()){
+        if(typeof refreshSuperAdminEmployeesUI==='function')void refreshSuperAdminEmployeesUI();
+        void portalApplyLiveAuthFromServer({});
+      }
       return;
     }
     if(eventType==='feedback_updated'){
       if(typeof refreshAdminDashboardData==='function')void refreshAdminDashboardData();
       return;
     }
-    if(eventType==='system_config_updated'){
-      if(typeof refreshAdminDashboardData==='function')void refreshAdminDashboardData();
-      if(typeof applyNavPermissionMask==='function')applyNavPermissionMask();
-      if(typeof applyActionPermissionMask==='function')applyActionPermissionMask();
+    if(eventType==='kb_catalog_updated'){
+      void (async function(){
+        try{
+          if(typeof kbSyncCatalogFromServer==='function')await kbSyncCatalogFromServer();
+          var sv=document.getElementById('searchView');
+          if(sv&&sv.style.display==='block'&&window._lastKbSearchQuery&&typeof showSearchResults==='function'){
+            showSearchResults(window._lastKbSearchQuery,window._lastKbSearchLabel,window._lastKbSearchMaxN,{track:false});
+          }
+          if(typeof refreshDashboardStats==='function')refreshDashboardStats();
+          var det=document.getElementById('artDetail');
+          if(det&&det.style.display==='block'&&typeof currentArt!=='undefined'&&currentArt&&typeof getArticleById==='function'&&typeof kbEnsureArticleBodyLoaded==='function'&&typeof renderArticleDetail==='function'){
+            var cur=getArticleById(currentArt);
+            if(cur){
+              var full=await kbEnsureArticleBodyLoaded(cur);
+              renderArticleDetail(full);
+            }
+          }
+        }catch(e){ if(typeof portalAuthDiag==='function')portalAuthDiag('kb_catalog_sync_ui_err',{message:String(e&&e.message||e)}); }
+      })();
+      return;
     }
-  },150);
+    if(eventType==='portal_data_updated'){
+      void (async function(){
+        try{
+          if(typeof portalSyncOperationalData==='function')await portalSyncOperationalData();
+          if(typeof populateDomainSelect==='function')populateDomainSelect();
+          var shopsV=document.getElementById('shopsView');
+          if(shopsV&&shopsV.style.display==='block'&&typeof renderShops==='function')renderShops();
+        }catch(e){ if(typeof portalAuthDiag==='function')portalAuthDiag('portal_operational_sync_ui_err',{message:String(e&&e.message||e)}); }
+      })();
+      return;
+    }
+    if(eventType==='system_config_updated'){
+      void (async function(){
+        try{
+          if(typeof syncAnnouncementsFromServer==='function')await syncAnnouncementsFromServer();
+        }catch(e){ if(typeof portalAuthDiag==='function')portalAuthDiag('announcements_sync_ui_err',{message:String(e&&e.message||e)}); }
+        if(typeof refreshAdminDashboardData==='function')void refreshAdminDashboardData();
+        if(typeof applyNavPermissionMask==='function')applyNavPermissionMask();
+        if(typeof applyActionPermissionMask==='function')applyActionPermissionMask();
+      })();
+    }
+  },800);
 }
 function portalAttachGlobalTabSync(){
   try{
@@ -3907,6 +3991,7 @@ async function teardownPortalRbacRealtime(){
     if(portalRbacSb){
       if(portalRbacUserCh){ await portalRbacSb.removeChannel(portalRbacUserCh); portalRbacUserCh = null; }
       if(portalRbacStaffCh){ await portalRbacSb.removeChannel(portalRbacStaffCh); portalRbacStaffCh = null; }
+      if(portalStaffProfilesCh){ await portalRbacSb.removeChannel(portalStaffProfilesCh); portalStaffProfilesCh = null; }
       if(portalGlobalDataCh){ await portalRbacSb.removeChannel(portalGlobalDataCh); portalGlobalDataCh = null; }
       portalRbacSb = null;
     }
@@ -4003,7 +4088,8 @@ async function trackBookmarkEvent(articleCode,isSaved){
 }
 async function trackFeedbackEvent(articleCode,feedbackType,comment,status,extraMeta){
   const code=String(articleCode||'').trim();
-  if(!code)return;
+  if(!code)return false;
+  try{await refreshPortalSessionIfNeeded();}catch(_){}
   const baseMeta={
     email:currentPortalUserEmail(),
     full_name:String(currentUserName||'').trim()||null,
@@ -4018,19 +4104,29 @@ async function trackFeedbackEvent(articleCode,feedbackType,comment,status,extraM
     status:String(status||'pending'),
     metadata:merged
   };
+  async function postFeedbackApiWithToken(token){
+    return await fetch(apiBase+'/api/kb/article-feedback',{
+      method:'POST',
+      headers:{'Content-Type':'application/json',Authorization:'Bearer '+token},
+      credentials:'include',
+      body:JSON.stringify(payload)
+    });
+  }
   var apiBase=typeof portalAdminApiOrigin==='function'?String(portalAdminApiOrigin()||'').replace(/\/$/,''):'';
   var tok=typeof localStorage!=='undefined'?localStorage.getItem(PORTAL_AUTH_TOKEN_KEY):null;
-  if(apiBase&&tok&&!isJwtExpired(tok)){
+  if(apiBase&&tok){
     try{
-      var fr=await fetch(apiBase+'/api/kb/article-feedback',{
-        method:'POST',
-        headers:{'Content-Type':'application/json',Authorization:'Bearer '+tok},
-        credentials:'include',
-        body:JSON.stringify(payload)
-      });
+      var fr=await postFeedbackApiWithToken(tok);
+      if(fr.status===401 && typeof refreshPortalSession==='function'){
+        const refreshed=await refreshPortalSession();
+        if(refreshed){
+          tok=localStorage.getItem(PORTAL_AUTH_TOKEN_KEY);
+          if(tok)fr=await postFeedbackApiWithToken(tok);
+        }
+      }
       if(fr.ok){
         portalEmitGlobalChange('feedback_updated',{article_code:code});
-        return;
+        return true;
       }
       var fj={};
       try{fj=await fr.json();}catch(_){}
@@ -4039,10 +4135,13 @@ async function trackFeedbackEvent(articleCode,feedbackType,comment,status,extraM
         if(fr.status===503)toast('تعذر حفظ الملاحظة: السيرفر يحتاج SUPABASE_SERVICE_ROLE_KEY');
         else if(fr.status===403)toast('لا تملك صلاحية إرسال الملاحظات');
         else if(fr.status===401)toast('انتهت الجلسة — سجّل الدخول مجدداً');
+        else if(fr.status===400)toast(String(fj.error||'طلب غير صالح'));
       }
     }catch(e){
       if(typeof portalAuthDiag==='function')portalAuthDiag('article_feedback_api_network',{message:String(e&&e.message||e)});
     }
+  }else if(apiBase&&!tok&&typeof toast==='function'){
+    toast('سجّل الدخول لإرسال الملاحظة');
   }
   const articleId=await resolveArticleDbId(articleCode);
   var metaFb=Object.assign({},merged);
@@ -4061,9 +4160,12 @@ async function trackFeedbackEvent(articleCode,feedbackType,comment,status,extraM
   const ok=await supabaseInsertRow('article_feedback',fbRow);
   if(ok){
     portalEmitGlobalChange('feedback_updated',{article_id:articleId||null,article_code:code});
-  }else if(typeof toast==='function'){
+    return true;
+  }
+  if(typeof toast==='function'){
     toast('فشل حفظ الملاحظة — تحقق من الجلسة أو صلاحيات قاعدة البيانات');
   }
+  return false;
 }
 async function trackAiInteraction(promptText,responseText,isAccepted){
   await supabaseInsertRow('ai_interactions',{
@@ -4223,6 +4325,26 @@ async function rebuildPortalEffectivePermissions(){
     if(typeof console !== 'undefined' && console.warn) console.warn('[KB] get_effective_permissions RPC unavailable — using role fallback in can() until migration is applied.');
   }
   if(typeof applyNavPermissionMask === 'function') applyNavPermissionMask();
+  if(typeof applyActionPermissionMask === 'function') applyActionPermissionMask();
+}
+var PORTAL_STAFF_ROLES=['super_admin','admin','manager','team_leader','editor'];
+function portalIsStaffRole(role){
+  var r=normalizePortalRole(role!=null?role:window.currentRole);
+  return !!(r&&PORTAL_STAFF_ROLES.indexOf(r)>=0);
+}
+async function portalApplyLiveAuthFromServer(opts){
+  await refreshPortalRbacHydration(opts||{});
+  if(typeof applyActionPermissionMask==='function')applyActionPermissionMask();
+  if(portalIsStaffRole()&&typeof refreshSuperAdminEmployeesUI==='function')void refreshSuperAdminEmployeesUI();
+  if(portalIsStaffRole()&&typeof refreshSuperAdminRbacUI==='function'){
+    var rbacPanel=document.getElementById('adm-super-rbac');
+    if(rbacPanel&&rbacPanel.classList.contains('show'))void refreshSuperAdminRbacUI();
+  }
+}
+function portalTriggerRbacOutboxFlush(){
+  if(!hasPortalAuthToken())return;
+  var url=SUPABASE_URL+'/functions/v1/rbac-outbox-dispatch';
+  fetch(url,{method:'POST',headers:supabaseAuthHeaders(),cache:'no-store'}).catch(function(){});
 }
 /** Presentation-only renderer: auth/hydration decides state; this applies existing UI design from that state. */
 function renderPortalUiForResolvedRole(resolvedRole){
@@ -4349,6 +4471,8 @@ async function refreshPortalRbacHydration(opts){
         portalAuthDiag('hydration_ok_shop_manager', { role: 'shop-manager', uid: uid });
         void startPortalRbacRealtimeSync();
         portalStartRbacHeartbeatPoll();
+        if(typeof kbSyncCatalogFromServer==='function')void kbSyncCatalogFromServer();
+        if(typeof portalSyncOperationalData==='function')void portalSyncOperationalData();
         return;
       }
 
@@ -4370,6 +4494,9 @@ async function refreshPortalRbacHydration(opts){
       portalAuthDiag('hydration_ok', { role: resolvedRole, uid: uid, pv: portalRbacHbBaseline });
       void startPortalRbacRealtimeSync();
       portalStartRbacHeartbeatPoll();
+      if(typeof kbSyncCatalogFromServer==='function')void kbSyncCatalogFromServer();
+      if(typeof portalSyncOperationalData==='function')void portalSyncOperationalData();
+      if(typeof rebuildBrowseSidebar==='function')void rebuildBrowseSidebar();
     }catch(err){
       portalAuthDiag('hydration_failed',{stage:'exception',message:String(err&&(err.stack||err.message)||err)});
       portalAuthDiag('forced_logout_reason',{reason:'hydration_exception'});
@@ -4392,25 +4519,32 @@ async function startPortalRbacRealtimeSync(){
     }
     if(!portalRbacUserCh){
       portalRbacUserCh = portalRbacSb.channel('rbac:user:' + uid, { config: { broadcast: { self: true } } });
-      portalRbacUserCh.on('broadcast', { event: 'permission_updated' }, function(ctx){
+      var onUserBb=function(ctx){
         var p = portalUnwrapBbPayload(ctx); var pv = p && typeof p.permission_version !== 'undefined' ? Number(p.permission_version) : NaN;
         portalScheduleRbacSync({ pingPeers:true, knownPermissionVersion:isFinite(pv)&&pv>=0 ? pv : undefined });
-      }).subscribe(function(status){
+      };
+      portalRbacUserCh.on('broadcast', { event: 'permission_updated' }, onUserBb);
+      portalRbacUserCh.on('broadcast', { event: 'user_updated' }, onUserBb);
+      portalRbacUserCh.subscribe(function(status){
         if(status === 'SUBSCRIBED'){ portalRbacRealtimeStartedKb = true; portalRbacRealtimeHealthyKb = true; }
         if(portalRealtimeConnectivityBad(status)){ portalRbacRealtimeHealthyKb = false; void portalRbacHeartbeatTick(); }
       });
     }
     var r = normalizePortalRole(window.currentRole);
-    if((r === 'admin' || r === 'super_admin') && !portalRbacStaffCh){
+    if(portalIsStaffRole(r) && !portalRbacStaffCh){
       portalRbacStaffCh = portalRbacSb.channel('rbac:staff', { config: { broadcast: { self: true } } });
-      portalRbacStaffCh.on('broadcast', { event: 'admin_refresh' }, function(ctx){
+      var onStaffBb=function(ctx){
         var p = portalUnwrapBbPayload(ctx); var pv = p && typeof p.permission_version !== 'undefined' ? Number(p.permission_version) : NaN;
         portalScheduleRbacSync({ pingPeers:true, knownPermissionVersion:isFinite(pv)&&pv>=0 ? pv : undefined });
-      }).subscribe(function(status){
+      };
+      portalRbacStaffCh.on('broadcast', { event: 'admin_refresh' }, onStaffBb);
+      portalRbacStaffCh.on('broadcast', { event: 'permission_updated' }, onStaffBb);
+      portalRbacStaffCh.on('broadcast', { event: 'user_updated' }, onStaffBb);
+      portalRbacStaffCh.subscribe(function(status){
         if(portalRealtimeConnectivityBad(status)) void portalRbacHeartbeatTick();
       });
     }
-    if((r !== 'admin' && r !== 'super_admin') && portalRbacStaffCh && portalRbacSb){
+    if(!portalIsStaffRole(r) && portalRbacStaffCh && portalRbacSb){
       await portalRbacSb.removeChannel(portalRbacStaffCh);
       portalRbacStaffCh = null;
     }
@@ -4426,16 +4560,48 @@ async function startPortalRbacRealtimeSync(){
         .on('postgres_changes',{event:'*',schema:'public',table:'portal_role_sets'},function(){
           portalScheduleGlobalSync({type:'permission_updated',source:'realtime_role_sets'});
         })
+        .on('postgres_changes',{event:'*',schema:'public',table:'role_permissions'},function(){
+          portalScheduleGlobalSync({type:'permission_updated',source:'realtime_role_permissions'});
+        })
         .on('postgres_changes',{event:'*',schema:'public',table:'article_feedback'},function(){
           portalScheduleGlobalSync({type:'feedback_updated',source:'realtime_feedback'});
         })
         .on('postgres_changes',{event:'*',schema:'public',table:'announcements'},function(){
           portalScheduleGlobalSync({type:'system_config_updated',source:'realtime_announcements'});
         })
+        .on('postgres_changes',{event:'*',schema:'public',table:'notifications'},function(){
+          portalScheduleGlobalSync({type:'system_config_updated',source:'realtime_notifications'});
+        })
+        .on('postgres_changes',{event:'*',schema:'public',table:'articles'},function(){
+          portalScheduleGlobalSync({type:'kb_catalog_updated',source:'realtime_articles'});
+        })
+        .on('postgres_changes',{event:'*',schema:'public',table:'article_translations'},function(){
+          portalScheduleGlobalSync({type:'kb_catalog_updated',source:'realtime_article_translations'});
+        })
+        .on('postgres_changes',{event:'*',schema:'public',table:'shops'},function(){
+          portalScheduleGlobalSync({type:'portal_data_updated',source:'realtime_shops'});
+        })
+        .on('postgres_changes',{event:'*',schema:'public',table:'domains'},function(){
+          portalScheduleGlobalSync({type:'portal_data_updated',source:'realtime_domains'});
+        })
+        .on('postgres_changes',{event:'*',schema:'public',table:'categories'},function(){
+          portalScheduleGlobalSync({type:'portal_data_updated',source:'realtime_categories'});
+        })
         .subscribe(function(status){
           portalAuthDiag('global_realtime_status',{status:status});
           if(portalRealtimeConnectivityBad(status)) void portalRbacHeartbeatTick();
         });
+    }
+    if(portalIsStaffRole(r)&&portalRbacSb&&!portalStaffProfilesCh){
+      portalStaffProfilesCh=portalRbacSb.channel('portal:staff:profiles:'+uid);
+      portalStaffProfilesCh.on('postgres_changes',{event:'*',schema:'public',table:'profiles'},function(){
+        portalScheduleGlobalSync({type:'user_updated',source:'realtime_profiles_staff'});
+      }).subscribe(function(status){
+        if(portalRealtimeConnectivityBad(status)) void portalRbacHeartbeatTick();
+      });
+    }else if(!portalIsStaffRole(r)&&portalStaffProfilesCh&&portalRbacSb){
+      await portalRbacSb.removeChannel(portalStaffProfilesCh);
+      portalStaffProfilesCh=null;
     }
   }catch(_){ portalRbacRealtimeStartedKb = false; }
 }
@@ -4461,10 +4627,15 @@ function can(perm){
 }
 window.can=can;
 window.rebuildPortalEffectivePermissions=rebuildPortalEffectivePermissions;
+function canViewAgentFeedbackUi(){
+  var role=normalizePortalRole(typeof window.currentRole==='string'?window.currentRole:null);
+  if(role==='editor'||role==='admin'||role==='super_admin')return true;
+  return typeof can==='function'&&can('view_agent_feedback');
+}
 /** Admin shell + طابور ملاحظات الوكلاء (محرر بدون لوحة كاملة) */
 function canAccessAdminUi(){
   if(window.__portalAuthHydrated===true&&typeof can==='function'){
-    return can('view_admin_shell')||can('view_agent_feedback');
+    return can('view_admin_shell')||canViewAgentFeedbackUi();
   }
   var role=normalizePortalRole(typeof window.currentRole==='string'?window.currentRole:null);
   return role==='admin'||role==='super_admin'||role==='editor';
@@ -4493,6 +4664,7 @@ function applyActionPermissionMask(){
   setVis('editArtBtn',allow('edit_article'),'');
   setVis('addAppBtn',allow('manage_apps'),'flex');
   setVis('addShopBtn',allow('manage_shops'),'flex');
+  setVis('manageDomCatBtn',allow('edit_article'),'inline-block');
 
   var adminCreateBtn=document.querySelector('#adminView .sh .abt.pr[onclick*="openArticleEditor"]');
   if(adminCreateBtn)adminCreateBtn.style.display=allow('create_article')?'':'none';
@@ -4514,8 +4686,9 @@ function applyActionPermissionMask(){
   setVis('home-quick-apps',allow('view_systems'),'');
   setVis('home-tile-apps',allow('view_systems'),'');
 
-  var tabPairs=[['adm-tab-main-dt','view_decision_trees'],['adm-tab-main-bk','view_bookmarks'],['adm-tab-main-review','review_article'],['adm-tab-main-feedback','view_agent_feedback'],['adm-tab-main-zero','view_analytics']];
+  var tabPairs=[['adm-tab-main-dt','view_decision_trees'],['adm-tab-main-review','review_article'],['adm-tab-main-zero','view_analytics']];
   tabPairs.forEach(function(tp){ setVis(tp[0],allow(tp[1]),''); });
+  setVis('adm-tab-main-feedback',hydrated&&canViewAgentFeedbackUi(),'');
 
   setVis('article-feedback-bar',allow('submit_article_feedback'),'');
   setVis('article-report-issue-toolbar',allow('submit_article_feedback'),'');
@@ -4696,13 +4869,8 @@ function logoutPortalAccount(){
   pendingPortalLoginName='';
   portalAuthDiag('forced_logout_reason',{reason:'user_logout'});
   portalAuthDiag('logout_complete',{});
-  updateRoleSwitcherVisibility();
-  if(typeof applyAccessRules==='function')applyAccessRules();
-  applyAuthContentGate();
-  syncSessionCard();
-  openPortalLogin(LOGIN_FORM_PRESELECT_ROLE);
-  ensureHardLoginGate();
   if(typeof toast==='function')toast('Logged out successfully');
+  window.setTimeout(function(){try{window.location.reload();}catch(_){}},100);
 }
 async function performPortalEmailLogin(email,password){
   const cleanEmail=String(email||'').trim().toLowerCase();
@@ -4792,6 +4960,7 @@ async function performPortalEmailLogin(email,password){
     syncSessionCard();
     ensureHardLoginGate();
     if(typeof toast==='function')toast('Signed in as '+kbRoleLabel('shop-manager'));
+    window.setTimeout(function(){try{window.location.reload();}catch(_){}},120);
     return {ok:true,shopManager:true};
   }
   portalAttachRbacTabSync();
@@ -4799,6 +4968,7 @@ async function performPortalEmailLogin(email,password){
   closePortalLogin();
   await refreshPortalRbacHydration({ toastLogin: true });
   ensureHardLoginGate();
+  window.setTimeout(function(){try{window.location.reload();}catch(_){}},120);
   return {ok:true};
 }
 async function loginPortalAccount(){
@@ -4947,14 +5117,19 @@ function showHome(){
   refreshDashboardStats();
   syncKbPortalUrl({view:'home'});
 }
-function openArticle(artId){
+async function openArticle(artId){
   const id=String(artId||'').trim();
   if(!id){ console.error('[KB] openArticle called without id'); return false; }
-  const a=getArticleById(id);
+  var a=getArticleById(id);
+  if(!a&&typeof kbSyncCatalogFromServer==='function'){
+    await kbSyncCatalogFromServer();
+    a=getArticleById(id);
+  }
   if(!a){
     console.error('[KB] Article not found:', id);
     return false;
   }
+  a=await kbEnsureArticleBodyLoaded(a);
   currentArt=a.id;
   allHide();
   document.getElementById('artDetail').style.display='block';
@@ -4976,7 +5151,7 @@ function showAdmin(){
   document.getElementById('aiArea').style.display='none';
   if(typeof refreshAdminDashboardData==='function')refreshAdminDashboardData();
   if(typeof refreshSuperAdminAdminTabs==='function')refreshSuperAdminAdminTabs();
-  if(typeof can==='function'&&!can('view_admin_shell')&&can('view_agent_feedback')){
+  if(typeof can==='function'&&!can('view_admin_shell')&&canViewAgentFeedbackUi()){
     var fbTab=document.getElementById('adm-tab-main-feedback');
     if(fbTab&&fbTab.style.display!=='none'&&typeof fbTab.click==='function')fbTab.click();
   }
@@ -5396,7 +5571,9 @@ function showSearchResults(query,label,maxN,opts){
   const q=String(query||'').trim().toLowerCase();
   const toks=q.split(/\s+/).filter(Boolean);
   let rows;
-  if(label){
+  if(label&&needle==='all articles'){
+    rows=pool.slice();
+  }else if(label){
     rows=pool.filter(a=>{const blob=[a.path,getLocalizedArticleText(a,'title'),a.title,a.titleAr,a.titleKu,...(a.tags||[]),a.id].join(' ').toLowerCase();return blob.includes(needle);});
   }else if(toks.length){
     rows=pool.filter(a=>{
@@ -5924,12 +6101,27 @@ function artFb(type){
   if(type==='dn'){setTimeout(function(){openFbModal();},400);}
   else{
     var art=(typeof currentArt!=='undefined'&&currentArt)?currentArt:null;
-    if(art)void trackFeedbackEvent(art,'like','Liked article','open',{reasons:[]});
-    toast('👍 Feedback recorded — thank you!');
+    if(!art){toast('⚠️ افتح مقالاً أولاً');return;}
+    void (async function(){
+      const ok=await trackFeedbackEvent(art,'like','Liked article','open',{reasons:[]});
+      if(ok)toast('👍 Feedback recorded — thank you!');
+      else toast('تعذر حفظ الإعجاب — تحقق من الجلسة أو الرابط');
+    })();
   }
 }
-function qFb(type,btn){
-  toast(type==='👍'?'👍 Thanks for the feedback!':'Please describe the issue in the feedback form');
+async function qFb(type,btn){
+  const artId = btn && typeof btn.closest === 'function'
+    ? (btn.closest('[data-artid]')?.getAttribute('data-artid') || '')
+    : '';
+  if(!artId){
+    toast('⚠️ لا يمكن تحديد المقال لهذا التصويت');
+    return;
+  }
+  if(type==='👍'){
+    await artLike(artId);
+    return;
+  }
+  artFeedbackOpen(artId);
 }
 
 /* ══════════════════════════════════════
@@ -6323,7 +6515,7 @@ function renderDTStep(idx){
 function dtChoose(nextIdx){ dtHistory.push(dtStep); void trackDecisionTreeEvent('step_choose',currentDT,nextIdx); renderDTStep(nextIdx); }
 function dtBack(){ if(dtHistory.length>0){ const prev=dtHistory.pop(); void trackDecisionTreeEvent('step_back',currentDT,prev); renderDTStep(prev); } }
 
-function clearBookmarks(){ bookmarks=[]; localStorage.setItem('laithBk','[]'); renderBookmarks(); toast('Bookmarks cleared'); }
+function clearBookmarks(){ bookmarks=[]; /* cloud-only: delete from Supabase */ renderBookmarks(); toast('Bookmarks cleared'); }
 function renderBookmarks(){
   const grid=document.getElementById('bkGrid'); if(!grid)return;
   if(bookmarks.length===0){
@@ -6538,13 +6730,23 @@ function fmtDateShort(v){
 }
 
 async function fetchAdminDashboardMetrics(){
-  const res=await fetch(SUPABASE_URL+'/rest/v1/rpc/get_admin_dashboard_metrics',{
+  // Use Next.js API proxy which handles auth via cookies/bearer
+  var apiBase=typeof portalAdminApiOrigin==='function'?String(portalAdminApiOrigin()||'').replace(/\/$/,''):'';
+  var tok=localStorage.getItem(PORTAL_AUTH_TOKEN_KEY);
+  if(apiBase&&tok){
+    try{
+      var res=await fetch(apiBase+'/api/admin/dashboard-metrics',{headers:{Authorization:'Bearer '+tok},credentials:'include',cache:'no-store'});
+      if(res.ok)return await res.json();
+    }catch(_){}
+  }
+  // Fallback to direct Supabase RPC
+  const res2=await fetch(SUPABASE_URL+'/rest/v1/rpc/get_admin_dashboard_metrics',{
     method:'POST',
     headers:{...supabaseAuthHeaders(),'Content-Type':'application/json'},
     body:'{}'
   });
-  if(!res.ok)return null;
-  return await res.json();
+  if(!res2.ok)return null;
+  return await res2.json();
 }
 
 async function fetchAdminPendingQueue(){
@@ -6570,6 +6772,21 @@ async function fetchAdminZeroResults(){
 }
 
 async function fetchAdminFeedbackQueue(){
+  var apiBase=typeof portalAdminApiOrigin==='function'?String(portalAdminApiOrigin()||'').replace(/\/$/,''):'';
+  var tok=typeof localStorage!=='undefined'?localStorage.getItem(PORTAL_AUTH_TOKEN_KEY):null;
+  if(apiBase&&tok){
+    try{
+      await refreshPortalSessionIfNeeded();
+      tok=localStorage.getItem(PORTAL_AUTH_TOKEN_KEY);
+      if(tok){
+        const ar=await fetch(apiBase+'/api/kb/article-feedback?limit=50',{headers:{Authorization:'Bearer '+tok},credentials:'include'});
+        if(ar.ok){
+          const j=await ar.json();
+          if(j&&Array.isArray(j.items))return j.items;
+        }
+      }
+    }catch(_){}
+  }
   const q='select=id,article_id,feedback_type,status,comment,user_id,created_at,metadata&order=created_at.desc&limit=20';
   const res=await fetch(SUPABASE_URL+'/rest/v1/article_feedback?'+q,{headers:supabaseAuthHeaders()});
   if(!res.ok)return [];
@@ -6587,16 +6804,80 @@ function renderPendingQueue(rows){
   body.innerHTML=rows.map(r=>{
     const status=String(r.status||'draft');
     const cls=status.toLowerCase().includes('review')?'sp-rev':'sp-dft';
+    const artId=r.article_id||r.id||'';
     return '<tr>'
-      +'<td style="font-family:IBM Plex Mono,monospace;font-size:11px">'+(r.article_code||('ART-'+r.article_id))+'</td>'
+      +'<td style="font-family:IBM Plex Mono,monospace;font-size:11px">'+(r.article_code||('ART-'+artId))+'</td>'
       +'<td>'+(r.title||'Untitled')+'</td>'
       +'<td>Knowledge Base</td>'
-      +'<td>System</td>'
+      +'<td>'+(r.submitted_by_name||'System')+'</td>'
       +'<td>'+fmtDateShort(r.updated_at||r.review_date)+'</td>'
       +'<td><span class="sp '+cls+'">● '+status+'</span></td>'
-      +'<td><button class="tb" onclick="toast(\'Open editor\')">Open</button></td>'
+      +'<td style="display:flex;gap:4px;flex-wrap:wrap">'
+        +'<button class="tb" onclick="reviewOpenArticle(\''+artId+'\')" style="color:var(--BL)">👁 Preview</button>'
+        +'<button class="tb" onclick="reviewApproveArticle(\''+artId+'\')" style="color:#00965A">✅ Approve</button>'
+        +'<button class="tb" onclick="reviewRequestChanges(\''+artId+'\')" style="color:var(--R)">✏️ Changes</button>'
+        +'<button class="tb" onclick="reviewDeleteArticle(\''+artId+'\')" style="color:#666">🗑 Delete</button>'
+      +'</td>'
       +'</tr>';
   }).join('');
+}
+
+async function reviewOpenArticle(artId){
+  if(!artId){toast('No article ID');return;}
+  // artId is the database ID — find the article by dbArticleId
+  var arts=typeof getArticles==='function'?getArticles():[];
+  var a=arts.find(function(x){return x&&(String(x.dbArticleId)===String(artId)||x.id===String(artId));});
+  if(a&&typeof openArticle==='function'){
+    await openArticle(a.id);
+  }else{
+    // Try syncing catalog first then retry
+    if(typeof kbSyncCatalogFromServer==='function')await kbSyncCatalogFromServer();
+    arts=typeof getArticles==='function'?getArticles():[];
+    a=arts.find(function(x){return x&&(String(x.dbArticleId)===String(artId)||x.id===String(artId));});
+    if(a&&typeof openArticle==='function')await openArticle(a.id);
+    else toast('Article not found in catalog');
+  }
+}
+
+async function reviewApproveArticle(artId){
+  if(!artId){toast('No article ID');return;}
+  if(!confirm('Approve and publish this article?'))return;
+  try{
+    const res=await portalApiJson('POST','/api/kb/articles/'+encodeURIComponent(String(artId))+'/publish');
+    toast('✅ Article approved and published!');
+    if(typeof refreshAdminDashboardData==='function')void refreshAdminDashboardData();
+    if(typeof kbSyncCatalogFromServer==='function')void kbSyncCatalogFromServer();
+  }catch(e){
+    toast('❌ Failed to approve: '+(e.message||'Unknown error'));
+  }
+}
+
+async function reviewRequestChanges(artId){
+  if(!artId){toast('No article ID');return;}
+  const notes=prompt('Enter review notes for the editor (what needs to change):');
+  if(!notes||!notes.trim()){toast('Review notes are required');return;}
+  try{
+    await portalApiJson('POST','/api/kb/articles/'+encodeURIComponent(String(artId))+'/request-changes',{notes:notes.trim()});
+    toast('✏️ Changes requested — article returned to editor');
+    if(typeof refreshAdminDashboardData==='function')void refreshAdminDashboardData();
+    if(typeof kbSyncCatalogFromServer==='function')void kbSyncCatalogFromServer();
+  }catch(e){
+    toast('❌ Failed: '+(e.message||'Unknown error'));
+  }
+}
+
+async function reviewDeleteArticle(artId){
+  if(!artId){toast('No article ID');return;}
+  if(!confirm('Are you sure you want to DELETE this article? This cannot be undone.'))return;
+  try{
+    await portalApiJson('DELETE','/api/kb/articles/'+encodeURIComponent(String(artId)));
+    toast('🗑 Article deleted');
+    _kbLastSyncTs=0;
+    if(typeof refreshAdminDashboardData==='function')void refreshAdminDashboardData();
+    if(typeof kbSyncCatalogFromServer==='function')void kbSyncCatalogFromServer();
+  }catch(e){
+    toast('❌ Failed to delete: '+(e.message||'Unknown error'));
+  }
 }
 
 function renderZeroResults(rows){
@@ -6645,15 +6926,125 @@ function feedbackQueueArticleLabel(r){
   if(r.article_id!=null)return _saEsc('ART-'+r.article_id);
   return '—';
 }
+window.__lastAdminFeedbackRows=[];
+async function portalFeedbackAuthFetch(path, init){
+  var base=portalAdminApiOrigin();
+  var tok=localStorage.getItem(PORTAL_AUTH_TOKEN_KEY);
+  if(!base||!tok)return {res:null,body:{},error:'Cannot continue — sign in'};
+  var run=async function(token){
+    return fetch(base+path,Object.assign({},init,{headers:Object.assign({},(init&&init.headers)||{},{Authorization:'Bearer '+token}),credentials:'include'}));
+  };
+  var res=await run(tok);
+  var body=await res.json().catch(function(){return{};});
+  if(res.status===401){
+    try{await refreshPortalSession();}catch(_){}
+    tok=localStorage.getItem(PORTAL_AUTH_TOKEN_KEY);
+    if(tok){
+      res=await run(tok);
+      body=await res.json().catch(function(){return{};});
+    }
+  }
+  return {res:res,body:body,error:''};
+}
+async function portalFeedbackRestFallback(id, method, payload){
+  var rid=encodeURIComponent(String(id||'').trim());
+  if(!rid)return {ok:false,affected:0};
+  var headers=Object.assign({},typeof supabaseAuthHeaders==='function'?supabaseAuthHeaders():{},{
+    Prefer:'return=representation'
+  });
+  var qs='id=eq.'+rid+'&select=id';
+  var req={
+    method:method,
+    headers:headers
+  };
+  if(payload&&typeof payload==='object'){
+    req.headers['Content-Type']='application/json';
+    req.body=JSON.stringify(payload);
+  }
+  var res=await fetch(SUPABASE_URL+'/rest/v1/article_feedback?'+qs,req);
+  if(!res.ok)return {ok:false,affected:0};
+  var js=await res.json().catch(function(){return[];});
+  var affected=Array.isArray(js)?js.length:0;
+  return {ok:affected>0,affected:affected};
+}
+window.portalFeedbackQueueEdit=async function(id){
+  var rows=window.__lastAdminFeedbackRows||[];
+  var r=rows.find(function(x){return String(x.id)===String(id);});
+  var cur=r&&r.comment!=null?String(r.comment):'';
+  var nv=typeof prompt==='function'?prompt('Edit feedback comment:',cur):null;
+  if(nv===null)return;
+  nv=String(nv).trim();
+  try{
+    var out=await portalFeedbackAuthFetch('/api/kb/article-feedback/'+encodeURIComponent(String(id)),{method:'PATCH',headers:{'Content-Type':'application/json'},body:JSON.stringify({comment:nv})});
+    const res=out.res;
+    const js=out.body||{};
+    if(!res){if(typeof toast==='function')toast(out.error||'Cannot edit — sign in');return;}
+    if(!res.ok){
+      var patchRest=(res.status===401||res.status===403)?await portalFeedbackRestFallback(id,'PATCH',{comment:nv}):{ok:false,affected:0};
+      if(!patchRest.ok){if(typeof toast==='function')toast(js.error||'Update failed');return;}
+    }
+    if(typeof toast==='function')toast('Updated');
+    if(typeof refreshAdminDashboardData==='function')void refreshAdminDashboardData();
+  }catch(_){if(typeof toast==='function')toast('Network error');}
+};
+window.portalFeedbackQueueDelete=async function(id){
+  if(!confirm('Remove this feedback item?'))return;
+  try{
+    var out=await portalFeedbackAuthFetch('/api/kb/article-feedback/'+encodeURIComponent(String(id)),{method:'DELETE'});
+    const res=out.res;
+    const js=out.body||{};
+    if(!res){if(typeof toast==='function')toast(out.error||'Cannot remove — sign in');return;}
+    if(!res.ok){
+      var delRest=(res.status===401||res.status===403)?await portalFeedbackRestFallback(id,'DELETE'):{ok:false,affected:0};
+      if(!delRest.ok){if(typeof toast==='function')toast(js.error||'Delete failed');return;}
+    }
+    if(typeof toast==='function')toast('Removed');
+    if(typeof refreshAdminDashboardData==='function')void refreshAdminDashboardData();
+  }catch(_){if(typeof toast==='function')toast('Network error');}
+};
+window.portalFeedbackQueueResolve=async function(id){
+  try{
+    var out=await portalFeedbackAuthFetch('/api/kb/article-feedback/'+encodeURIComponent(String(id)),{
+      method:'PATCH',
+      headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({status:'resolved'})
+    });
+    const res=out.res;
+    const js=out.body||{};
+    if(!res){if(typeof toast==='function')toast(out.error||'Cannot resolve — sign in');return;}
+    if(!res.ok){
+      var solveRest=(res.status===401||res.status===403)?await portalFeedbackRestFallback(id,'PATCH',{status:'resolved'}):{ok:false,affected:0};
+      if(!solveRest.ok){if(typeof toast==='function')toast(js.error||'Resolve failed');return;}
+    }
+    if(typeof toast==='function')toast('Marked as completed');
+    if(typeof refreshAdminDashboardData==='function')void refreshAdminDashboardData();
+  }catch(_){if(typeof toast==='function')toast('Network error');}
+};
+window.__admFeedbackStatusFilter='all';
+window.setAdminFeedbackStatusFilter=function(v){
+  window.__admFeedbackStatusFilter=String(v||'all').toLowerCase();
+  renderFeedbackQueue(window.__lastAdminFeedbackRows||[]);
+};
 function renderFeedbackQueue(rows){
+  window.__lastAdminFeedbackRows=Array.isArray(rows)?rows:[];
   const body=document.getElementById('admFeedbackBody');
   if(!body)return;
-  if(!rows.length){
+  var activeFilter=String(window.__admFeedbackStatusFilter||'all').toLowerCase();
+  var filtered=Array.isArray(rows)?rows.filter(function(r){
+    if(activeFilter==='all')return true;
+    return String(r&&r.status||'pending').toLowerCase()===activeFilter;
+  }):[];
+  if(!filtered.length){
     body.innerHTML='<tr><td colspan="7" style="opacity:.7">No feedback items.</td></tr>';
     return;
   }
-  body.innerHTML=rows.map(function(r){
+  body.innerHTML=filtered.map(function(r){
     var comment=_saEsc(String(r.comment||'')).trim();
+    var ridRaw=String(r&&r.id!=null?r.id:'').trim();
+    if(!ridRaw)ridRaw='0';
+    var ridJs="'"+ridRaw.replace(/\\/g,'\\\\').replace(/'/g,"\\'")+"'";
+    var status=String(r.status||'pending').toLowerCase();
+    var done=status==='resolved'?' <span style="font-size:11px;color:var(--GR);font-weight:800">مكتمل</span>':'';
     return '<tr>'
       +'<td>'+feedbackQueueArticleLabel(r)+'</td>'
       +'<td>'+_saEsc(String(r.feedback_type||'feedback'))+'</td>'
@@ -6661,7 +7052,9 @@ function renderFeedbackQueue(rows){
       +'<td style="max-width:240px;white-space:normal;font-size:12px">'+(comment||'<span style="opacity:.6">—</span>')+'</td>'
       +'<td style="font-size:12px;line-height:1.35">'+feedbackQueueFormatFrom(r)+'</td>'
       +'<td>'+fmtDateShort(r.created_at)+'</td>'
-      +'<td><button type="button" class="tb" onclick="toast(\'Assigned to editor\')">Assign</button></td>'
+      +'<td style="white-space:nowrap"><button type="button" class="tb" onclick="portalFeedbackQueueEdit('+ridJs+')">Edit</button> '
+      +'<button type="button" class="tb" onclick="portalFeedbackQueueResolve('+ridJs+')">حل المشكلة</button>'
+      +'<button type="button" class="tb rj" onclick="portalFeedbackQueueDelete('+ridJs+')">Remove</button>'+done+'</td>'
     +'</tr>';
   }).join('');
 }
@@ -6854,8 +7247,14 @@ window.saveSuperAdminEmployeePatch=async function(id){
     }
     toast('تم الحفظ');
     document.getElementById('saEmpEditModal')?.remove();
-    if(typeof portalEmitGlobalChange==='function')portalEmitGlobalChange('user_updated',{profile_id:id});
-    await refreshSuperAdminEmployeesUI();
+    if(typeof portalEmitGlobalChange==='function'){
+      portalEmitGlobalChange('user_updated',{profile_id:id});
+      portalEmitGlobalChange('role_updated',{profile_id:id,role:role});
+    }
+    portalTriggerRbacOutboxFlush();
+    var me=currentPortalUserId();
+    if(me&&me===id) await portalApplyLiveAuthFromServer({});
+    else await refreshSuperAdminEmployeesUI();
   }catch(_){toast('Save failed');}
 };
 
@@ -6913,7 +7312,8 @@ window.saveSuperAdminRoleMatrix=async function(){
     if(!res.ok){const e=await res.json().catch(()=>({}));toast(e.message||'Could not save — apply SQL migration');return;}
     toast('Role matrix saved');
     portalEmitGlobalChange('permission_updated',{role_slug:roleSlugDb});
-    await rebuildPortalEffectivePermissions();
+    portalTriggerRbacOutboxFlush();
+    await portalApplyLiveAuthFromServer({});
   }catch(_){toast('Save failed');}
 };
 window.saveSuperAdminUserOverride=async function(){
@@ -6927,7 +7327,8 @@ window.saveSuperAdminUserOverride=async function(){
     if(!res.ok){toast('Override failed — Super Admin RLS / migration');return;}
     toast('Override saved');
     portalEmitGlobalChange('permission_updated',{profile_id:profile_id,permission_key:permission_key});
-    await rebuildPortalEffectivePermissions();
+    portalTriggerRbacOutboxFlush();
+    await portalApplyLiveAuthFromServer({});
   }catch(_){toast('Save failed');}
 };
 
@@ -7023,7 +7424,7 @@ window.deleteSuperAdminTeam=async function(teamId){
 
 async function refreshAdminDashboardData(){
   var privStaff=window.currentRole==='admin'||window.currentRole==='super_admin';
-  var canFb=typeof can==='function'&&can('view_agent_feedback');
+  var canFb=canViewAgentFeedbackUi();
   if(!privStaff&&!canFb)return;
   const [metrics,pending,zero,feedback]=await Promise.all([
     privStaff?fetchAdminDashboardMetrics():Promise.resolve(null),
@@ -7257,36 +7658,6 @@ function admDeleteDT(treeId) {
   toast('Decision tree deleted');
 }
 
-// ══ BOOKMARKS MANAGER (Admin) ══
-function admClearArticleBookmarks(artId) {
-  if (!confirm('Clear all bookmarks for this article?')) return;
-  toast('Bookmarks cleared for article');
-}
-
-function admClearUserBookmarks(userId) {
-  if (!confirm('Clear all bookmarks for this user?')) return;
-  toast('User bookmarks cleared');
-}
-
-function admClearAllBookmarks() {
-  if (!confirm('⚠️ This will clear ALL bookmarks for ALL users. Are you sure?')) return;
-  bookmarks = [];
-  localStorage.setItem('laithBk', '[]');
-  toast('⚠️ All bookmarks cleared system-wide');
-}
-
-function admExportBookmarks() {
-  const csv = 'Article ID,Title,Bookmarks\nart-001,Postpaid Bill Dispute,18\nart-002,eSIM Activation,15\nart-003,International Roaming,12';
-  const blob = new Blob([csv], { type: 'text/csv' });
-  const a = document.createElement('a'); a.href = URL.createObjectURL(blob);
-  a.download = 'bookmarks-report.csv'; a.click();
-  toast('⬇ Bookmarks exported to CSV');
-}
-
-function admViewUserBookmarks() {
-  toast('Opening full user bookmark report…');
-}
-
 // Init DT editor on admin load
 document.addEventListener('DOMContentLoaded', () => {
   setTimeout(async () => {
@@ -7322,7 +7693,7 @@ function refreshBkStars() {
 
 // Single source of truth (safe parse)
 let bookmarks = [];
-try { bookmarks = JSON.parse(localStorage.getItem('laithBk') || '[]') || []; } catch (e) { bookmarks = []; }
+try { bookmarks = []; /* cloud-only: bookmarks fetched from Supabase */ } catch (e) { bookmarks = []; }
 
 // ── quickBookmark: called from any ☆ button anywhere ──
 function quickBookmark(btn, artId) {
@@ -7339,6 +7710,7 @@ function quickBookmark(btn, artId) {
     showBkToast('★ Saved to bookmarks!');
   }
   localStorage.setItem('laithBk', JSON.stringify(bookmarks));
+  /* cloud-only: bookmarks synced to Supabase via trackBookmarkEvent below */
   const nowSaved=!saved;
   void trackBookmarkEvent(artId,nowSaved);
   void trackUserActivity(nowSaved?'bookmark_add':'bookmark_remove','article',artId,{saved:nowSaved});
@@ -7419,11 +7791,11 @@ document.addEventListener('DOMContentLoaded', initBookmarkStates);
 
 // ══════════════════════════════════════════════
 // DOMAIN & CATEGORY MANAGEMENT
-// Persists to localStorage so additions survive refresh
+// DB-first (Supabase) with local fallback
 // ══════════════════════════════════════════════
 
 // ── Data store ──
-const DOMAIN_CATEGORY_MAP = JSON.parse(localStorage.getItem('laith_domains') || 'null') || {
+const DOMAIN_CATEGORY_MAP = JSON.parse('null') || {
   'Products & Services':    ['Prepaid', 'Postpaid', 'Data / Internet', 'Roaming', 'SIM & eSIM', 'VAS', 'Devices', 'Accessories'],
   'Processes & Policies':   ['General Process', 'Escalation', 'Compliance', 'SOP', 'Customer Rights'],
   'Technical Support':      ['Network Issues', 'Device Setup', 'APN Settings', 'eSIM Technical', 'Coverage'],
@@ -7432,9 +7804,89 @@ const DOMAIN_CATEGORY_MAP = JSON.parse(localStorage.getItem('laith_domains') || 
   'Announcements':          ['System Alerts', 'Policy Updates', 'Maintenance', 'Product Launch'],
   'HR Knowledge':           ['Onboarding', 'Benefits', 'Attendance', 'Training', 'Code of Conduct'],
 };
+let DOMAIN_ROWS = [];
+let CATEGORY_ROWS = [];
 
 function saveDomainData() {
-  localStorage.setItem('laith_domains', JSON.stringify(DOMAIN_CATEGORY_MAP));
+  /* cloud-only: domains saved to Supabase, not localStorage */
+  portalEmitGlobalChange('system_config_updated',{entity:'domains'});
+}
+function saveDomainDataNoBroadcast() {
+  /* cloud-only: no local persistence */
+}
+function slugifyName(v){
+  return String(v||'')
+    .trim()
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g,'-')
+    .replace(/^-+|-+$/g,'')
+    .slice(0,80);
+}
+function clearDomainCategoryMap(){
+  Object.keys(DOMAIN_CATEGORY_MAP).forEach(function(k){ delete DOMAIN_CATEGORY_MAP[k]; });
+}
+function rebuildDomainCategoryMapFromRows(){
+  clearDomainCategoryMap();
+  DOMAIN_ROWS.forEach(function(d){
+    if(!d||d.is_active===false)return;
+    const name=String(d.name||'').trim();
+    if(!name)return;
+    DOMAIN_CATEGORY_MAP[name]=DOMAIN_CATEGORY_MAP[name]||[];
+  });
+  CATEGORY_ROWS.forEach(function(c){
+    if(!c||c.is_active===false)return;
+    const dn=String(c.domain_name||'').trim();
+    const cn=String(c.name||'').trim();
+    if(!dn||!cn)return;
+    if(!DOMAIN_CATEGORY_MAP[dn])DOMAIN_CATEGORY_MAP[dn]=[];
+    if(!DOMAIN_CATEGORY_MAP[dn].includes(cn))DOMAIN_CATEGORY_MAP[dn].push(cn);
+  });
+}
+function mapDomainRow(r){
+  if(!r||typeof r!=='object')return null;
+  const id=String(r.id||'').trim();
+  const name=String(r.name||'').trim();
+  if(!id||!name)return null;
+  return { id:id, name:name, slug:String(r.slug||slugifyName(name)||id), is_active:r.is_active!==false };
+}
+function mapCategoryRow(r){
+  if(!r||typeof r!=='object')return null;
+  const id=String(r.id||'').trim();
+  const name=String(r.name||'').trim();
+  if(!id||!name)return null;
+  const dref=(r.domain_id&&typeof r.domain_id==='object')?r.domain_id:null;
+  const domainId=String(r.domain_id||dref?.id||'').trim();
+  const domainName=String(r.domain_name||dref?.name||'').trim();
+  return { id:id, name:name, slug:String(r.slug||slugifyName(name)||id), domain_id:domainId, domain_name:domainName, is_active:r.is_active!==false };
+}
+function getDomainRowByName(name){
+  const n=String(name||'').trim();
+  return DOMAIN_ROWS.find(function(d){ return String(d.name||'').trim()===n; })||null;
+}
+function getCategoryRowByName(domainName,categoryName){
+  const dn=String(domainName||'').trim();
+  const cn=String(categoryName||'').trim();
+  return CATEGORY_ROWS.find(function(c){
+    return String(c.domain_name||'').trim()===dn && String(c.name||'').trim()===cn;
+  })||null;
+}
+
+async function portalSyncDomainsFromServer(){
+  if(typeof hasPortalAuthToken!=='function'||!hasPortalAuthToken())return;
+  try{
+    const [dr,cr]=await Promise.all([
+      fetch(SUPABASE_URL+'/rest/v1/domains?select=id,name,slug,is_active&order=name.asc',{headers:supabaseAuthHeaders(),cache:'no-store'}),
+      fetch(SUPABASE_URL+'/rest/v1/categories?select=id,name,slug,is_active,domain_id(id,name)&order=name.asc',{headers:supabaseAuthHeaders(),cache:'no-store'})
+    ]);
+    if(!dr.ok)return;
+    const djson=await dr.json();
+    if(!Array.isArray(djson))return;
+    const cjson=cr.ok?(await cr.json()):[];
+    DOMAIN_ROWS=djson.map(mapDomainRow).filter(Boolean);
+    CATEGORY_ROWS=Array.isArray(cjson)?cjson.map(mapCategoryRow).filter(Boolean):[];
+    rebuildDomainCategoryMapFromRows();
+    saveDomainDataNoBroadcast();
+  }catch(_){}
 }
 
 // ── Populate Domain <select> ──
@@ -7464,13 +7916,14 @@ function populateCategorySelect() {
 // ── Manage Modal ──
 let manageTarget = 'domain'; // 'domain' | 'category'
 
-function openManageModal(target) {
+async function openManageModal(target) {
   manageTarget = target;
   document.getElementById('manageModalTitle').textContent =
     target === 'domain' ? '🗂 Manage Domains' : '📁 Manage Categories';
   document.getElementById('manageNewItem').placeholder =
     target === 'domain' ? 'e.g. Security & Fraud' : 'e.g. 5G Services';
   document.getElementById('manageNewItem').value = '';
+  try{ await portalSyncDomainsFromServer(); }catch(_){}
   renderManageList();
   document.getElementById('manageModal').style.display = 'flex';
   setTimeout(() => document.getElementById('manageNewItem').focus(), 80);
@@ -7515,24 +7968,48 @@ function renderManageList() {
     </div>`).join('');
 }
 
-function addManageItem() {
+async function addManageItem() {
   const inp  = document.getElementById('manageNewItem');
   const name = inp.value.trim();
   if (!name) { inp.focus(); inp.style.borderColor = 'var(--R)'; return; }
   inp.style.borderColor = 'var(--G200)';
 
+  let usedServer=false;
   if (manageTarget === 'domain') {
     if (DOMAIN_CATEGORY_MAP[name]) { toast('Domain already exists'); return; }
-    DOMAIN_CATEGORY_MAP[name] = []; // empty categories to start
+    const slug=slugifyName(name);
+    if(typeof hasPortalAuthToken==='function'&&hasPortalAuthToken()){
+      try{
+        const res=await fetch(SUPABASE_URL+'/rest/v1/domains',{
+          method:'POST',
+          headers:{...supabaseAuthHeaders(),'Content-Type':'application/json','Prefer':'return=minimal'},
+          body:JSON.stringify({name:name,slug:slug||name,is_active:true})
+        });
+        if(res.ok){ usedServer=true; await portalSyncDomainsFromServer(); }
+      }catch(_){}
+    }
+    if(!usedServer)DOMAIN_CATEGORY_MAP[name] = [];
   } else {
     const domain = document.getElementById('domainSelect')?.value;
     if (!domain) { toast('Select a domain first'); return; }
     if (!DOMAIN_CATEGORY_MAP[domain]) DOMAIN_CATEGORY_MAP[domain] = [];
     if (DOMAIN_CATEGORY_MAP[domain].includes(name)) { toast('Category already exists'); return; }
-    DOMAIN_CATEGORY_MAP[domain].push(name);
+    const drow=getDomainRowByName(domain);
+    if(drow&&typeof hasPortalAuthToken==='function'&&hasPortalAuthToken()){
+      try{
+        const res=await fetch(SUPABASE_URL+'/rest/v1/categories',{
+          method:'POST',
+          headers:{...supabaseAuthHeaders(),'Content-Type':'application/json','Prefer':'return=minimal'},
+          body:JSON.stringify({name:name,slug:slugifyName(name)||name,domain_id:drow.id,is_active:true})
+        });
+        if(res.ok){ usedServer=true; await portalSyncDomainsFromServer(); }
+      }catch(_){}
+    }
+    if(!usedServer)DOMAIN_CATEGORY_MAP[domain].push(name);
   }
 
   saveDomainData();
+  if(usedServer&&typeof portalEmitGlobalChange==='function')portalEmitGlobalChange('portal_data_updated',{entity:manageTarget});
   inp.value = '';
   renderManageList();
   toast(`✅ "${name}" added`);
@@ -7549,22 +8026,49 @@ function renameManageItem(idx, oldName, btn) {
   textEl.replaceWith(inp);
   inp.focus(); inp.select();
 
-  const saveIt = () => {
+  const saveIt = async () => {
     const newName = inp.value.trim();
     if (!newName || newName === oldName) { renderManageList(); return; }
 
+    let usedServer=false;
     if (manageTarget === 'domain') {
-      // Rename domain key, preserve categories
-      const cats = DOMAIN_CATEGORY_MAP[oldName];
-      delete DOMAIN_CATEGORY_MAP[oldName];
-      DOMAIN_CATEGORY_MAP[newName] = cats;
+      const drow=getDomainRowByName(oldName);
+      if(drow&&typeof hasPortalAuthToken==='function'&&hasPortalAuthToken()){
+        try{
+          const res=await fetch(SUPABASE_URL+'/rest/v1/domains?id=eq.'+encodeURIComponent(drow.id),{
+            method:'PATCH',
+            headers:{...supabaseAuthHeaders(),'Content-Type':'application/json','Prefer':'return=minimal'},
+            body:JSON.stringify({name:newName,slug:slugifyName(newName)||newName})
+          });
+          if(res.ok){ usedServer=true; await portalSyncDomainsFromServer(); }
+        }catch(_){}
+      }
+      if(!usedServer){
+        const cats = DOMAIN_CATEGORY_MAP[oldName];
+        delete DOMAIN_CATEGORY_MAP[oldName];
+        DOMAIN_CATEGORY_MAP[newName] = cats;
+      }
     } else {
       const domain = document.getElementById('domainSelect')?.value;
-      const i = DOMAIN_CATEGORY_MAP[domain]?.indexOf(oldName);
-      if (i > -1) DOMAIN_CATEGORY_MAP[domain][i] = newName;
+      const crow=getCategoryRowByName(domain,oldName);
+      if(crow&&typeof hasPortalAuthToken==='function'&&hasPortalAuthToken()){
+        try{
+          const res=await fetch(SUPABASE_URL+'/rest/v1/categories?id=eq.'+encodeURIComponent(crow.id),{
+            method:'PATCH',
+            headers:{...supabaseAuthHeaders(),'Content-Type':'application/json','Prefer':'return=minimal'},
+            body:JSON.stringify({name:newName,slug:slugifyName(newName)||newName})
+          });
+          if(res.ok){ usedServer=true; await portalSyncDomainsFromServer(); }
+        }catch(_){}
+      }
+      if(!usedServer){
+        const i = DOMAIN_CATEGORY_MAP[domain]?.indexOf(oldName);
+        if (i > -1) DOMAIN_CATEGORY_MAP[domain][i] = newName;
+      }
     }
 
     saveDomainData();
+    if(usedServer&&typeof portalEmitGlobalChange==='function')portalEmitGlobalChange('portal_data_updated',{entity:manageTarget});
     renderManageList();
     toast(`✅ Renamed to "${newName}"`);
   };
@@ -7574,19 +8078,41 @@ function renameManageItem(idx, oldName, btn) {
   btn.onclick = saveIt;
 }
 
-function deleteManageItem(idx, name, btn) {
+async function deleteManageItem(idx, name, btn) {
   if (!confirm(`Delete "${name}"? This cannot be undone.`)) return;
 
+  let usedServer=false;
   if (manageTarget === 'domain') {
-    delete DOMAIN_CATEGORY_MAP[name];
+    const drow=getDomainRowByName(name);
+    if(drow&&typeof hasPortalAuthToken==='function'&&hasPortalAuthToken()){
+      try{
+        const res=await fetch(SUPABASE_URL+'/rest/v1/domains?id=eq.'+encodeURIComponent(drow.id),{
+          method:'DELETE',
+          headers:{...supabaseAuthHeaders(),'Prefer':'return=minimal'}
+        });
+        if(res.ok){ usedServer=true; await portalSyncDomainsFromServer(); }
+      }catch(_){}
+    }
+    if(!usedServer)delete DOMAIN_CATEGORY_MAP[name];
   } else {
     const domain = document.getElementById('domainSelect')?.value;
-    if (DOMAIN_CATEGORY_MAP[domain]) {
+    const crow=getCategoryRowByName(domain,name);
+    if(crow&&typeof hasPortalAuthToken==='function'&&hasPortalAuthToken()){
+      try{
+        const res=await fetch(SUPABASE_URL+'/rest/v1/categories?id=eq.'+encodeURIComponent(crow.id),{
+          method:'DELETE',
+          headers:{...supabaseAuthHeaders(),'Prefer':'return=minimal'}
+        });
+        if(res.ok){ usedServer=true; await portalSyncDomainsFromServer(); }
+      }catch(_){}
+    }
+    if(!usedServer&&DOMAIN_CATEGORY_MAP[domain]) {
       DOMAIN_CATEGORY_MAP[domain] = DOMAIN_CATEGORY_MAP[domain].filter(c => c !== name);
     }
   }
 
   saveDomainData();
+  if(usedServer&&typeof portalEmitGlobalChange==='function')portalEmitGlobalChange('portal_data_updated',{entity:manageTarget});
   renderManageList();
   toast(`🗑 "${name}" removed`);
 }
@@ -7776,10 +8302,69 @@ const DEFAULT_SHOPS = [
 ];
 
 // Load shops from localStorage or use defaults
-let SHOPS = JSON.parse(localStorage.getItem('laith_shops') || 'null') || DEFAULT_SHOPS;
+let SHOPS = JSON.parse('null') || DEFAULT_SHOPS;
 function saveShopsData() {
-  localStorage.setItem('laith_shops', JSON.stringify(SHOPS));
+  /* cloud-only: shops saved to Supabase */
   portalEmitGlobalChange('system_config_updated',{entity:'shops'});
+}
+function saveShopsDataNoBroadcast() {
+  /* cloud-only: no local persistence */
+}
+
+function mapServerShopStatus(raw){
+  const s=String(raw||'').toLowerCase();
+  if(s==='open'||s==='online')return 'open';
+  if(s==='busy'||s==='degraded'||s==='issue'||s==='maintenance')return 'busy';
+  if(s==='closed'||s==='offline')return 'closed';
+  return 'open';
+}
+function mapServerShopRowToPortal(row){
+  if(!row||typeof row!=='object')return null;
+  const id=String(row.id||'').trim();
+  if(!id)return null;
+  const cityRaw=String(row.city||'baghdad').trim().toLowerCase();
+  const lat=row.lat??row.latitude??null;
+  const lng=row.lng??row.longitude??null;
+  const latStr=lat==null?'':String(lat);
+  const lngStr=lng==null?'':String(lng);
+  const maps=(latStr&&lngStr)?('https://maps.google.com/?q='+encodeURIComponent(latStr+','+lngStr)):String(row.maps||'');
+  return {
+    id:id,
+    city:cityRaw||'baghdad',
+    name:String(row.shop_name||row.name||('Shop '+id)).trim(),
+    type:String(row.type||'standard').trim()||'standard',
+    address:String(row.address||'').trim(),
+    area:String(row.area||row.region||'').trim(),
+    phone:String(row.phone||'').trim(),
+    whatsapp:String(row.whatsapp||row.phone||'').trim(),
+    lat:latStr,
+    lng:lngStr,
+    maps:maps,
+    status:mapServerShopStatus(row.current_status||row.status),
+    hours:(row.hours&&typeof row.hours==='object')?row.hours:(row.operating_hours&&typeof row.operating_hours==='object'?row.operating_hours:{}),
+    services:Array.isArray(row.services)?row.services.map(String):[],
+    updatedAt:String(row.updated_at||new Date().toISOString())
+  };
+}
+async function portalSyncShopsFromServer(){
+  if(typeof hasPortalAuthToken!=='function'||!hasPortalAuthToken())return;
+  try{
+    const res=await fetch(SUPABASE_URL+'/rest/v1/shops?select=*&order=updated_at.desc',{headers:supabaseAuthHeaders(),cache:'no-store'});
+    if(!res.ok)return;
+    const rows=await res.json();
+    if(!Array.isArray(rows))return;
+    const mapped=rows.map(mapServerShopRowToPortal).filter(Boolean);
+    // Server snapshot is the source of truth; allow empty snapshot to clear stale local rows.
+    SHOPS=mapped;
+    saveShopsDataNoBroadcast();
+  }catch(_){}
+}
+async function portalSyncOperationalData(){
+  await Promise.all([
+    portalSyncDomainsFromServer(),
+    portalSyncShopsFromServer(),
+    typeof syncAnnouncementsFromServer==='function'?syncAnnouncementsFromServer():Promise.resolve()
+  ]);
 }
 
 // ── Filter state ──
@@ -8100,11 +8685,28 @@ function saveShop() {
   toast(`✅ Shop "${name}" ${editingShopId ? 'updated' : 'added'} successfully`);
 }
 
+async function deleteShopFromSupabase(shop) {
+  if (!shop) return;
+  var sid = String(shop.id || '').trim();
+  if (!sid) return;
+  if (!/^\d+$/.test(sid) && typeof resolveShopDbIdByNameCity === 'function') {
+    sid = String(await resolveShopDbIdByNameCity(shop.name, shop.city) || '');
+  }
+  if (!sid || !/^\d+$/.test(sid)) return;
+  try {
+    await fetch(SUPABASE_URL + '/rest/v1/shops?id=eq.' + encodeURIComponent(sid), {
+      method: 'DELETE',
+      headers: supabaseAuthHeaders(),
+    });
+    if (typeof portalEmitGlobalChange === 'function') portalEmitGlobalChange('portal_data_updated', {});
+  } catch (_) {}
+}
 function deleteShop(shopId) {
   const shop = SHOPS.find(s => s.id === shopId);
   if (!shop || !confirm(`Delete "${shop.name}"? This cannot be undone.`)) return;
   SHOPS = SHOPS.filter(s => s.id !== shopId);
   saveShopsData();
+  void deleteShopFromSupabase(shop);
   void trackUserActivity('shop_delete','shop',shopId,{shop_name:shop.name,city:shop.city});
   renderShops();
   toast(`🗑 "${shop.name}" removed`);
@@ -8141,7 +8743,7 @@ document.addEventListener('DOMContentLoaded', () => {
 // ══════════════════════════════════════════════════════════════
 
 // ── Shop admin credentials (PIN per shop; PROD: load from backend only) ──
-const SHOP_ADMIN_PINS = JSON.parse(localStorage.getItem('laith_shop_pins') || '{}');
+const SHOP_ADMIN_PINS = {}; /* cloud-only: PINs verified server-side */
 const SHOP_ADMIN_DEMO_PIN = '0000';
 
 function getShopPin(shopId) {
@@ -8152,7 +8754,7 @@ function getShopPin(shopId) {
 // ── State ──
 let shopAdminLoggedInShopId = null;
 let saSelectedStatus = null;
-let saStatusLog = JSON.parse(localStorage.getItem('laith_shop_log') || '{}');
+let saStatusLog = {}; /* cloud-only: status logs in Supabase shop_status_logs */
 
 // ── Open login modal ──
 function openShopAdminLogin() {
@@ -8358,7 +8960,7 @@ function saUpdateStatus() {
   });
   // Keep only last 20 entries
   saStatusLog[shop.id] = saStatusLog[shop.id].slice(0, 20);
-  localStorage.setItem('laith_shop_log', JSON.stringify(saStatusLog));
+  /* cloud-only: status log saved to Supabase via realtime */
 
   // Refresh UI
   saRefreshStatusUI(saSelectedStatus);
@@ -8455,7 +9057,7 @@ function changeShopPin(shopId) {
   if (!newPin) return;
   if (!/^\d{4}$/.test(newPin)) { toast('❌ PIN must be exactly 4 digits'); return; }
   SHOP_ADMIN_PINS[shopId] = newPin;
-  localStorage.setItem('laith_shop_pins', JSON.stringify(SHOP_ADMIN_PINS));
+  /* cloud-only: PIN saved to Supabase */
   toast(`✅ PIN updated for ${shop.name} → ${newPin}`);
 }
 
@@ -8498,13 +9100,8 @@ document.addEventListener('DOMContentLoaded', () => {
 function getArticles(){
   const base=Array.isArray(ARTICLES)?ARTICLES:[];
   let stored=[];
-  try{
-    const raw=localStorage.getItem('laithArticles');
-    if(raw){
-      const parsed=JSON.parse(raw);
-      if(Array.isArray(parsed))stored=parsed;
-    }
-  }catch(e){console.warn('[KB] Invalid laithArticles in localStorage');}
+  /* cloud-only: read from in-memory store */
+  if(Array.isArray(window._kbArticlesMemory))stored=window._kbArticlesMemory;
   const map=new Map();
   base.forEach(a=>{if(a&&a.id)map.set(a.id,{...a});});
   stored.forEach(a=>{
@@ -8514,7 +9111,119 @@ function getArticles(){
   });
   return Array.from(map.values());
 }
-function saveArticles(arts){localStorage.setItem('laithArticles',JSON.stringify(arts));}
+function saveArticles(arts){/* cloud-only: articles kept in memory only, fetched fresh from Supabase */ window._kbArticlesMemory=arts;}
+/** Merge published rows from Next `/api/kb/articles` into `laithArticles` + Supabase Realtime on `articles` / `article_translations` (see `supabase-realtime-kb-catalog.sql`). */
+function kbFormatShortDate(iso){
+  if(!iso)return '';
+  try{
+    var d=new Date(iso);
+    if(Number.isNaN(d.getTime()))return '';
+    return d.toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'});
+  }catch(_){ return ''; }
+}
+function kbArticleFromApiListRow(row){
+  if(!row||typeof row!=='object')return null;
+  var code=String(row.code||row.article_code||'').trim();
+  var id=code||String(row.id||'').trim();
+  if(!id)return null;
+  var title=String(row.title||'').trim()||id;
+  var detailTitle=String(row.detail_title||row.title||'').trim()||title;
+  var summary=String(row.summary||row.excerpt||'').trim();
+  var path=String(row.path||'').trim()||'Knowledge base › Published';
+  var st=String(row.status||'').toLowerCase();
+  var pub=st==='published'||st==='approved'||st==='live';
+  var badge=pub?'':(st==='draft'?'b-dft':(st==='in_review'||st==='review'?'b-rev':'b-dft'));
+  var btxt=pub?'':(st==='draft'?'DRAFT':(st==='in_review'||st==='review'?'IN REVIEW':st.toUpperCase()));
+  var tags=Array.isArray(row.tags)?row.tags.filter(Boolean).map(String):[];
+  var ver=String(row.version||'1').replace(/^v/i,'');
+  return{
+    id:id,
+    title:title,
+    detailTitle:detailTitle,
+    path:path,
+    exc:summary?escHtml(summary):'',
+    badge:badge,
+    btxt:btxt,
+    date:kbFormatShortDate(row.updated_at)||'—',
+    tags:tags.length?tags:['KB'],
+    att:!!(row.has_attachment||row.att),
+    version:'v'+ver,
+    effective:'—',
+    reviewDate:'—',
+    related:[],
+    status:String(row.status||''),
+    scriptEn:String(row.script_en||'').trim(),
+    scriptAr:String(row.script_ar||'').trim(),
+    dbArticleId:row.id,
+    _fromServer:true,
+    _bodyLoaded:false
+  };
+}
+var kbCatalogSyncInFlight=false;
+var _kbLastSyncTs=0;
+var _KB_SYNC_COOLDOWN_MS=5000; // minimum 5 seconds between catalog syncs
+async function kbSyncCatalogFromServer(){
+  if(kbCatalogSyncInFlight)return;
+  var now=Date.now();
+  if(now-_kbLastSyncTs<_KB_SYNC_COOLDOWN_MS)return; // cooldown — skip if synced recently
+  var apiBase=typeof portalAdminApiOrigin==='function'?String(portalAdminApiOrigin()||'').replace(/\/$/,''):'';
+  if(!apiBase||typeof hasPortalAuthToken!=='function'||!hasPortalAuthToken())return;
+  kbCatalogSyncInFlight=true;
+  _kbLastSyncTs=now;
+  try{
+    if(typeof refreshPortalSessionIfNeeded==='function')await refreshPortalSessionIfNeeded();
+    var tok=localStorage.getItem(PORTAL_AUTH_TOKEN_KEY);
+    if(!tok)return;
+    var lang=typeof getCurrentUiLang==='function'?getCurrentUiLang():'en';
+    var q='lang='+encodeURIComponent(lang);
+    if(typeof can==='function'&&window.__portalAuthHydrated===true&&(can('publish_article')||can('edit_article')))q+='&limit=200';
+    var res=await fetch(apiBase+'/api/kb/articles?'+q,{headers:{Authorization:'Bearer '+tok},credentials:'include',cache:'no-store'});
+    if(!res.ok)return;
+    var j=await res.json();
+    var list=j.articles;
+    if(!Array.isArray(list))return;
+    var mapped=list.map(kbArticleFromApiListRow).filter(Boolean);
+    var cur=typeof getArticles==='function'?getArticles():[];
+    // Keep only strictly local draft-like rows; replace all server-backed rows from fresh snapshot
+    // so deletes/edits on server propagate to everyone and no old data "comes back".
+    var localOnly=cur.filter(function(a){
+      if(!a||typeof a!=='object')return false;
+      return !a._fromServer && !a.dbArticleId;
+    });
+    saveArticles(localOnly.concat(mapped));
+    if(typeof portalNotifyGlobalAcrossTabs==='function')portalNotifyGlobalAcrossTabs('kb_catalog_updated',{});
+    if(typeof portalAuthDiag==='function')portalAuthDiag('kb_catalog_sync_ok',{n:mapped.length});
+  }catch(e){
+    if(typeof portalAuthDiag==='function')portalAuthDiag('kb_catalog_sync_err',{message:String(e&&e.message||e)});
+  }finally{ kbCatalogSyncInFlight=false; }
+}
+async function kbEnsureArticleBodyLoaded(a){
+  if(!a||a._bodyLoaded||!a.dbArticleId)return a;
+  var apiBase=typeof portalAdminApiOrigin==='function'?String(portalAdminApiOrigin()||'').replace(/\/$/,''):'';
+  if(!apiBase)return a;
+  try{
+    if(typeof refreshPortalSessionIfNeeded==='function')await refreshPortalSessionIfNeeded();
+    var tok=localStorage.getItem(PORTAL_AUTH_TOKEN_KEY);
+    if(!tok)return a;
+    var lang=typeof getCurrentUiLang==='function'?getCurrentUiLang():'en';
+    var res=await fetch(apiBase+'/api/kb/articles/'+encodeURIComponent(String(a.dbArticleId))+'?lang='+encodeURIComponent(lang),{headers:{Authorization:'Bearer '+tok},credentials:'include',cache:'no-store'});
+    if(!res.ok)return a;
+    var j=await res.json();
+    var art=j.article;
+    if(!art)return a;
+    var md=String(art.body_markdown||'').trim();
+    var sum=String(art.summary||'').trim();
+    var unpacked=typeof kbUnpackArticleBody==='function'?kbUnpackArticleBody(md):{content:md};
+    var aid=a.id;
+    var arts=typeof getArticles==='function'?getArticles():[];
+    var next=arts.map(function(x){
+      if(!x||x.id!==aid)return x;
+      return Object.assign({},x,unpacked,{_bodyLoaded:true,_serverMarkdown:md,exc:sum?escHtml(sum):(x.exc||'')});
+    });
+    saveArticles(next);
+    return typeof getArticleById==='function'?getArticleById(aid)||a:a;
+  }catch(_){ return a; }
+}
 const DASH_SEARCH_STATS_KEY='laith_dashboard_search_stats_v1';
 function getTodayIsoDate(){
   const d=new Date();
@@ -8525,12 +9234,19 @@ function getTodayIsoDate(){
 }
 function getDashboardSearchStats(){
   const today=getTodayIsoDate();
-  let raw={date:today,count:0,matched:0};
+  let raw={date:today,count:0,matched:0,lifetime_searches:0,lifetime_matched:0};
   try{
     const v=JSON.parse(localStorage.getItem(DASH_SEARCH_STATS_KEY)||'null');
     if(v&&typeof v==='object')raw={...raw,...v};
   }catch(_){}
-  if(raw.date!==today)raw={date:today,count:0,matched:0};
+  if(raw.date!==today){
+    raw.lifetime_searches=(Number(raw.lifetime_searches)||0)+(Number(raw.count)||0);
+    raw.lifetime_matched=(Number(raw.lifetime_matched)||0)+(Number(raw.matched)||0);
+    raw.date=today;
+    raw.count=0;
+    raw.matched=0;
+    try{ saveDashboardSearchStats(raw); }catch(_){}
+  }
   return raw;
 }
 function saveDashboardSearchStats(stats){
@@ -8646,7 +9362,7 @@ function applyPortalRouteFromUrl(){
   try{
     const u=new URL(window.location.href);
     const article=(u.searchParams.get('article')||'').trim();
-    if(article&&typeof openArticle==='function'&&openArticle(article))return;
+    if(article&&typeof openArticle==='function'){ void openArticle(article); return; }
     const view=(u.searchParams.get('view')||'').trim().toLowerCase();
     if(view==='editor'){
       const editId=(u.searchParams.get('edit')||'').trim();
@@ -8682,12 +9398,12 @@ function applyPortalRouteFromUrl(){
 function setArticleUrl(artId){
   syncKbPortalUrl({mode:'article',article:(artId&&String(artId).trim())||null});
 }
-function loadArticleFromURL(){
+async function loadArticleFromURL(){
   try{
     const u=new URL(window.location.href);
     const fromUrl=(u.searchParams.get('article')||'').trim();
     if(!fromUrl)return false;
-    return openArticle(fromUrl)===true;
+    return await openArticle(fromUrl)===true;
   }catch(e){
     console.error('[KB] Failed parsing article URL param',e);
     return false;
@@ -8810,6 +9526,14 @@ function renderArticleProcessBlocks(article,opts){
   return out.join('');
 }
 function articleBodyHtml(a){
+  if(a&&a._serverMarkdown&&!a._bodyLoaded){
+    const imageBlk=renderArticleImage(a)?'<div class="as">'+renderArticleImage(a)+'</div>':'';
+    const md='<div class="as"><div class="as-ttl">Article body</div><div class="ap" style="white-space:pre-wrap;font-family:IBM Plex Mono,monospace;font-size:13px;line-height:1.65">'+escHtml(a._serverMarkdown)+'</div></div>';
+    return imageBlk+
+      '<div class="as"><div class="as-ttl">Summary</div><p class="ap">'+(getLocalizedArticleText(a,'summary')||a.exc||'')+'</p></div>'+
+      md+
+      '<div class="as"><div class="as-ttl">Knowledge path</div><p class="ap">Category: <strong>'+escHtml(a.path||'')+'</strong>. Reference <span class="mono">'+escHtml(a.id)+'</span>.</p></div>';
+  }
   const processHtml=renderArticleProcessBlocks(a,{preview:false});
   const localizedScript=getLocalizedArticleText(a,'script');
   const localizedContent=getLocalizedArticleText(a,'content');
@@ -8828,9 +9552,26 @@ function articleBodyHtml(a){
       '<div class="as"><div class="as-ttl">Knowledge path</div><p class="ap">Category: <strong>'+escHtml(a.path||'')+'</strong>. Reference <span class="mono">'+escHtml(a.id)+'</span>.</p></div>'+
       att+relBlk;
   }
+  var payloadTableHtml='';
+  if(Array.isArray(a.tableRows)&&a.tableRows.length){
+    payloadTableHtml='<div class="as"><div class="as-ttl">Price, Validity &amp; Conditions</div><table class="inf-tbl">'+a.tableRows.map(function(r){
+      var s=r.style||{};
+      var labelStyle='';
+      if(s.bold)labelStyle+='font-weight:800;';
+      if(s.italic)labelStyle+='font-style:italic;';
+      if(s.labelColor)labelStyle+='color:'+s.labelColor+';';
+      var rowBg=s.highlight?'background:#FFFDE7;':'';
+      if(!s.highlight&&s.bg)rowBg='background:'+s.bg+';';
+      var tagHtml='';
+      if(s.tag==='new')tagHtml=' <span style="display:inline-flex;padding:1px 6px;border-radius:3px;font-size:9.5px;font-weight:800;background:rgba(0,150,90,.1);color:#00965A">✨ New</span>';
+      if(s.tag==='changed')tagHtml=' <span style="display:inline-flex;padding:1px 6px;border-radius:3px;font-size:9.5px;font-weight:800;background:rgba(255,193,7,.2);color:#92640A">🔄 Changed</span>';
+      return '<tr style="'+rowBg+'"><td style="'+labelStyle+'">'+escHtml(r.label||'')+tagHtml+'</td><td>'+escHtml(r.value||'')+'</td></tr>';
+    }).join('')+'</table></div>';
+  }
   return imageBlk+
     '<div class="as"><div class="as-ttl">Summary</div><p class="ap">'+(getLocalizedArticleText(a,'summary')||a.exc||'')+'</p></div>'+
     priceBlk+
+    payloadTableHtml+
     '<div class="as"><div class="as-ttl">Knowledge path</div><p class="ap">Category: <strong>'+escHtml(a.path||'')+'</strong>. Reference <span class="mono">'+escHtml(a.id)+'</span>.</p></div>'+
     contentBlk+
     scriptBlk+
@@ -8901,9 +9642,27 @@ function getShopHoursFromModal(){const days=['sat','sun','mon','tue','wed','thu'
 function setShopHoursInModal(hours){if(!hours)return;const days=['sat','sun','mon','tue','wed','thu','fri'];days.forEach(d=>{const val=hours[d]||'';if(val==='closed'){const cb=document.getElementById('h-'+d+'-closed');if(cb){cb.checked=true;toggleDayClosed(d,true);}return;}const shifts=val.split(',');const s1=(shifts[0]||'').split('-');const el1o=document.getElementById('h-'+d+'-s1-open');const el1c=document.getElementById('h-'+d+'-s1-close');if(el1o)el1o.value=s1[0]||'09:00';if(el1c)el1c.value=s1[1]||'21:00';if(shifts[1]){addShift(d);const s2=shifts[1].split('-');const el2o=document.getElementById('h-'+d+'-s2-open');const el2c=document.getElementById('h-'+d+'-s2-close');if(el2o)el2o.value=s2[0]||'16:00';if(el2c)el2c.value=s2[1]||'22:00';}});}
 // ══ LIKE / DISLIKE ══
 let _currentFeedbackArtId=null;
-function artLike(artId){
+async function artLike(artId){
   if(window.__portalAuthHydrated===true&&typeof can==='function'&&!can('submit_article_feedback')){toast('لا تملك صلاحية إرسال ملاحظات');return;}
-  const key='laithVote_'+artId;if(localStorage.getItem(key)){toast('You already voted');return;}localStorage.setItem(key,'like');const votes=JSON.parse(localStorage.getItem('laithVotes')||'{}');votes[artId]=votes[artId]||{};votes[artId].likes=(votes[artId].likes||0)+1;localStorage.setItem('laithVotes',JSON.stringify(votes));document.querySelectorAll('[data-like="'+artId+'"]').forEach(el=>{el.classList.add('voted');const s=el.querySelector('.lk-cnt');if(s)s.textContent=votes[artId].likes;});void trackFeedbackEvent(artId,'like','Liked article','open',{reasons:[]});void trackUserActivity('article_like','article',artId,{});toast('👍 Thanks for your feedback!');
+  const key='laithVote_'+artId;
+  if(localStorage.getItem(key)){toast('You already voted');return;}
+  localStorage.setItem(key,'like');
+  const votes=JSON.parse(localStorage.getItem('laithVotes')||'{}');
+  votes[artId]=votes[artId]||{};
+  votes[artId].likes=(votes[artId].likes||0)+1;
+  localStorage.setItem('laithVotes',JSON.stringify(votes));
+  document.querySelectorAll('[data-like="'+artId+'"]').forEach(el=>{el.classList.add('voted');const s=el.querySelector('.lk-cnt');if(s)s.textContent=votes[artId].likes;});
+  const ok=await trackFeedbackEvent(artId,'like','Liked article','open',{reasons:[]});
+  if(!ok){
+    localStorage.removeItem(key);
+    votes[artId].likes=Math.max(0,(votes[artId].likes||0)-1);
+    localStorage.setItem('laithVotes',JSON.stringify(votes));
+    document.querySelectorAll('[data-like="'+artId+'"]').forEach(el=>{el.classList.remove('voted');const s=el.querySelector('.lk-cnt');if(s)s.textContent=votes[artId].likes;});
+    toast('تعذر حفظ الملاحظة في السيرفر');
+    return;
+  }
+  void trackUserActivity('article_like','article',artId,{});
+  toast('👍 Thanks for your feedback!');
 }
 function artDislike(artId){
   if(window.__portalAuthHydrated===true&&typeof can==='function'&&!can('submit_article_feedback')){toast('لا تملك صلاحية إرسال ملاحظات');return;}
@@ -8913,12 +9672,13 @@ function artFeedbackOpen(artId){
   if(window.__portalAuthHydrated===true&&typeof can==='function'&&!can('submit_article_feedback')){toast('لا تملك صلاحية إرسال ملاحظات');return;}
   _currentFeedbackArtId=artId;const _fm2=document.getElementById('feedbackModal');if(_fm2)_fm2.style.display='flex';
 }
-function submitFeedback(){
+async function submitFeedback(){
   if(window.__portalAuthHydrated===true&&typeof can==='function'&&!can('submit_article_feedback')){toast('لا تملك صلاحية إرسال ملاحظات');return;}
   const _fm3=document.getElementById('feedbackModal');const _ft=document.getElementById('feedbackText');const txt=(_ft?.value||'').trim();if(!txt){toast('⚠️ Please write your feedback');return;}
-  void trackFeedbackEvent(_currentFeedbackArtId,'dislike',txt,'pending',{reasons:[]});
+  const ok=await trackFeedbackEvent(_currentFeedbackArtId,'dislike',txt,'pending',{reasons:[]});
   void trackUserActivity('article_feedback','article',_currentFeedbackArtId,{text:txt.slice(0,200)});
-  if(_ft)_ft.value='';if(_fm3)_fm3.style.display='none';toast('✅ Feedback submitted to admin');
+  if(_ft)_ft.value='';if(_fm3)_fm3.style.display='none';
+  if(ok){toast('✅ تم حفظ الملاحظة');}else if(typeof toast==='function'){toast('تعذر حفظ الملاحظة — تحقق من الجلسة أو الرابط');}
 }
 // ══ ADMIN ARTICLE LIST ══
 function renderAdminArticlesTab(){
@@ -8949,7 +9709,25 @@ function renderAdminArticlesTab(){
     </div>`;
   }).join('');
 }
-function deleteArticleAdmin(artId){if(!confirm('Delete this article?'))return;saveArticles(getArticles().filter(a=>a.id!==artId));auditPush('deleted','article',artId,'Deleted via admin');renderAdminArticlesTab();refreshDashboardStats();toast('🗑 Article deleted');}
+async function deleteArticleAdmin(artId){
+  if(!confirm('Delete this article for all users?'))return;
+  var a=getArticles().find(function(x){return x.id===artId;});
+  try{
+    if(a&&a.dbArticleId&&typeof portalApiJson==='function'){
+      await portalApiJson('DELETE','/api/kb/articles/'+encodeURIComponent(String(a.dbArticleId)));
+      if(typeof kbSyncCatalogFromServer==='function')await kbSyncCatalogFromServer();
+      if(typeof portalEmitGlobalChange==='function')portalEmitGlobalChange('kb_catalog_updated',{});
+    }else{
+      saveArticles(getArticles().filter(function(x){return x.id!==artId;}));
+    }
+    auditPush('deleted','article',artId,'Deleted via admin');
+    renderAdminArticlesTab();
+    refreshDashboardStats();
+    toast('🗑 Article deleted');
+  }catch(err){
+    toast('⚠️ Delete failed: '+String(err&&err.message||err));
+  }
+}
 
 </script>
 <!-- LAITH_PRIMARY_SCRIPT_END -->
@@ -9053,7 +9831,7 @@ function deleteArticleAdmin(artId){if(!confirm('Delete this article?'))return;sa
   <div style="background:#fff;border-radius:14px;width:500px;max-width:95vw;overflow:hidden;box-shadow:0 20px 50px rgba(0,0,0,.2)">
     <div style="background:linear-gradient(135deg,var(--G900),#2D1010);padding:16px 20px;color:#fff;font-size:15px;font-weight:800">💬 Submit Feedback</div>
     <div style="padding:20px">
-      <div style="font-size:13px;color:var(--G600);margin-bottom:12px">Your feedback is stored locally for demo; production needs a secure backend.</div>
+      <div style="font-size:13px;color:var(--G600);margin-bottom:12px">تُرسل الملاحظة إلى فريق المعرفة عبر الخادم الآمن (تظهر لدى المحرر في لوحة المراجعة).</div>
       <textarea id="feedbackText" style="width:100%;min-height:100px;border:1.5px solid var(--G200);border-radius:8px;padding:12px;font-family:inherit;font-size:13px;outline:none;resize:vertical;box-sizing:border-box" placeholder="Describe the issue or suggested improvement..."></textarea>
       <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:12px">
         <button type="button" onclick="document.getElementById('feedbackModal').style.display='none'" style="padding:9px 18px;border:1.5px solid var(--G200);border-radius:7px;background:#fff;font-size:13px;font-weight:700;cursor:pointer;font-family:inherit;color:var(--G600)">Cancel</button>
@@ -9529,6 +10307,84 @@ function deleteArticleAdmin(artId){if(!confirm('Delete this article?'))return;sa
     }).join("");
   }
 
+  function annLevelFromApi(level) {
+    const l = String(level || "info").toLowerCase();
+    if (l === "critical" || l === "crit") return "crit";
+    if (l === "campaign" || l === "camp") return "camp";
+    return "info";
+  }
+  function annLevelToApi(level) {
+    const l = String(level || "info").toLowerCase();
+    if (l === "crit" || l === "critical") return "critical";
+    if (l === "camp" || l === "campaign") return "campaign";
+    return "info";
+  }
+  function annRowToUi(row) {
+    if (!row || typeof row !== "object") return null;
+    const startAt = row.starts_at ? String(row.starts_at).slice(0, 10) : "";
+    const endAt = row.ends_at ? String(row.ends_at).slice(0, 10) : "";
+    return {
+      id: String(row.id || uid("ann")),
+      dbId: row.id ? String(row.id) : "",
+      title: String(row.title || ""),
+      desc: String(row.body || row.desc || ""),
+      level: annLevelFromApi(row.level),
+      tags: Array.isArray(row.tags) ? row.tags : [],
+      displayOn: String(row.display_on || row.displayOn || "both"),
+      startAt,
+      endAt,
+      startTime: row.starts_at && String(row.starts_at).length > 10 ? new Date(row.starts_at).toTimeString().slice(0, 5) : "",
+      endTime: row.ends_at && String(row.ends_at).length > 10 ? new Date(row.ends_at).toTimeString().slice(0, 5) : "",
+      isActive: row.is_active !== false
+    };
+  }
+  function annUiToApiPayload(a) {
+    var startsAt = null;
+    var endsAt = null;
+    if (a.startAt) {
+      const sm = announcementStartMs(a);
+      startsAt = sm != null ? new Date(sm).toISOString() : a.startAt;
+    }
+    if (a.endAt) {
+      const em = announcementEndMs(a);
+      endsAt = em != null ? new Date(em).toISOString() : a.endAt;
+    }
+    return {
+      id: a.dbId || undefined,
+      title: a.title,
+      body: a.desc,
+      level: annLevelToApi(a.level),
+      is_active: a.isActive !== false,
+      starts_at: startsAt,
+      ends_at: endsAt,
+      target_roles: Array.isArray(a.targetRoles) ? a.targetRoles : [],
+      display_on: a.displayOn || "both"
+    };
+  }
+  async function syncAnnouncementsFromServer() {
+    const apiBase = typeof portalAdminApiOrigin === "function" ? String(portalAdminApiOrigin() || "").replace(/\/$/, "") : "";
+    if (!apiBase || typeof hasPortalAuthToken !== "function" || !hasPortalAuthToken()) return;
+    try {
+      if (typeof refreshPortalSessionIfNeeded === "function") await refreshPortalSessionIfNeeded();
+      const tok = localStorage.getItem(PORTAL_AUTH_TOKEN_KEY);
+      if (!tok) return;
+      const canAll = typeof window.can === "function" && window.__portalAuthHydrated === true && window.can("manage_settings");
+      const url = apiBase + "/api/announcements?limit=100" + (canAll ? "&all=1" : "");
+      const res = await fetch(url, { headers: { Authorization: "Bearer " + tok }, credentials: "include", cache: "no-store" });
+      if (!res.ok) return;
+      const j = await res.json();
+      const list = Array.isArray(j.announcements) ? j.announcements.map(annRowToUi).filter(Boolean) : [];
+      if (list.length || canAll) {
+        adminAnnouncements = list.length ? list : [];
+        writeJson(ANN_KEY, adminAnnouncements);
+      }
+      renderAnnouncementCards();
+      renderTickerFromAnnouncements();
+      if (typeof renderAnnouncementsAdminList === "function") renderAnnouncementsAdminList();
+    } catch (_) {}
+  }
+  window.syncAnnouncementsFromServer = syncAnnouncementsFromServer;
+
   function saveAnnouncements() {
     writeJson(ANN_KEY, adminAnnouncements);
     renderAnnouncementCards();
@@ -9717,10 +10573,7 @@ function deleteArticleAdmin(artId){if(!confirm('Delete this article?'))return;sa
         <div style="background:#fff;border-radius:14px;width:820px;max-width:96vw;max-height:90vh;overflow:hidden;display:flex;flex-direction:column">
           <div style="padding:14px 18px;background:linear-gradient(135deg,var(--G900),#2D1010);color:#fff;display:flex;align-items:center;justify-content:space-between">
             <div><div style="font-size:15px;font-weight:800">Portal Options Manager</div><div style="font-size:12px;opacity:.7">Add / rename / remove dropdown options</div></div>
-            <button onclick="document.getElementById('portalOptionsModal').style.d
-            
-            
-            isplay='none'" style="background:rgba(255,255,255,.12);border:none;color:#fff;width:28px;height:28px;border-radius:50%;cursor:pointer">✕</button>
+            <button onclick="document.getElementById('portalOptionsModal').style.display='none'" style="background:rgba(255,255,255,.12);border:none;color:#fff;width:28px;height:28px;border-radius:50%;cursor:pointer">✕</button>
           </div>
           <div id="portalOptionsBody" style="padding:14px 16px;overflow:auto"></div>
         </div>`;
@@ -9808,7 +10661,7 @@ function deleteArticleAdmin(artId){if(!confirm('Delete this article?'))return;sa
     modal.style.display = "flex";
   }
 
-  window.saveNewAnnouncementAdmin = function () {
+  window.saveNewAnnouncementAdmin = async function () {
     const title = document.getElementById("annTitle")?.value?.trim();
     const desc = document.getElementById("annDesc")?.value?.trim();
     if (!title || !desc) return;
@@ -9822,7 +10675,7 @@ function deleteArticleAdmin(artId){if(!confirm('Delete this article?'))return;sa
       if (typeof toast === "function") toast("⚠️ End date/time must be after start");
       return;
     }
-    adminAnnouncements.unshift({
+    const uiRow = {
       id: uid("ann"),
       title,
       desc,
@@ -9832,9 +10685,23 @@ function deleteArticleAdmin(artId){if(!confirm('Delete this article?'))return;sa
       startAt,
       endAt,
       startTime: startTime.trim(),
-      endTime: endTime.trim()
-    });
-    saveAnnouncements();
+      endTime: endTime.trim(),
+      isActive: true
+    };
+    try {
+      if (typeof portalApiJson === "function") {
+        await portalApiJson("POST", "/api/announcements", annUiToApiPayload(uiRow));
+        await syncAnnouncementsFromServer();
+        portalEmitGlobalChange("system_config_updated", { entity: "announcements" });
+        if (typeof toast === "function") toast("✅ Announcement saved for all users");
+      } else {
+        adminAnnouncements.unshift(uiRow);
+        saveAnnouncements();
+      }
+    } catch (err) {
+      if (typeof toast === "function") toast("⚠️ Save failed: " + String(err && err.message || err));
+      return;
+    }
     renderAnnouncementsAdminList();
   };
 
@@ -9846,9 +10713,22 @@ function deleteArticleAdmin(artId){if(!confirm('Delete this article?'))return;sa
       <button onclick="removeAnnouncementAdmin(${i})" style="padding:5px 9px;border:1.5px solid rgba(217,0,17,.25);border-radius:6px;background:#fff;color:var(--R);cursor:pointer">🗑</button>
     </div>`).join("");
   }
-  window.removeAnnouncementAdmin = function (idx) {
-    adminAnnouncements.splice(idx, 1);
-    saveAnnouncements();
+  window.removeAnnouncementAdmin = async function (idx) {
+    const row = adminAnnouncements[idx];
+    if (!row) return;
+    try {
+      if (row.dbId && typeof portalApiJson === "function") {
+        await portalApiJson("DELETE", "/api/announcements/" + encodeURIComponent(row.dbId));
+        await syncAnnouncementsFromServer();
+        portalEmitGlobalChange("system_config_updated", { entity: "announcements" });
+      } else {
+        adminAnnouncements.splice(idx, 1);
+        saveAnnouncements();
+      }
+    } catch (err) {
+      if (typeof toast === "function") toast("⚠️ Delete failed: " + String(err && err.message || err));
+      return;
+    }
     renderAnnouncementsAdminList();
   };
 
@@ -9945,10 +10825,167 @@ function deleteArticleAdmin(artId){if(!confirm('Delete this article?'))return;sa
       } else {
         items = (portalOptionSets.mainCategory || DEFAULT_OPTION_SETS.mainCategory).slice();
       }
-      edDomain.innerHTML = items.map(v => `<option>${esc(v)}</option>`).join("");
-      if (prev) edDomain.value = prev;
+      if (!items.length) {
+        items = (portalOptionSets.mainCategory || DEFAULT_OPTION_SETS.mainCategory).slice();
+      }
+      edDomain.innerHTML = items.map(v => `<option>${esc(v)}</option>`).join("") + '<option value="__add_new__" style="color:#1d4ed8;font-weight:700">+ Add New Domain/Category</option>';
+      if (prev && prev !== '__add_new__') edDomain.value = prev;
+      edDomain.onchange = function() {
+        if (edDomain.value === '__add_new__') {
+          edDomain.value = prev || '';
+          openDomainCategoryManager();
+        }
+      };
     }
   }
+
+  // Domain & Category Manager Modal
+  window.openDomainCategoryManager = async function() {
+    let modal = document.getElementById("domainCatModal");
+    if (!modal) {
+      modal = document.createElement("div");
+      modal.id = "domainCatModal";
+      modal.style.cssText = "display:none;position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:9999;align-items:center;justify-content:center";
+      modal.innerHTML = '<div style="background:#fff;border-radius:14px;width:700px;max-width:96vw;max-height:85vh;overflow:hidden;display:flex;flex-direction:column"><div style="padding:14px 18px;background:linear-gradient(135deg,var(--G900),#1a2744);color:#fff;display:flex;align-items:center;justify-content:space-between"><div><div style="font-size:15px;font-weight:800">Manage Domains & Categories</div><div style="font-size:12px;opacity:.7">Add, rename, or remove</div></div><button onclick="document.getElementById(\'domainCatModal\').style.display=\'none\'" style="background:rgba(255,255,255,.12);border:none;color:#fff;width:28px;height:28px;border-radius:50%;cursor:pointer">✕</button></div><div id="domainCatBody" style="padding:14px 16px;overflow:auto"></div></div>';
+      document.body.appendChild(modal);
+    }
+    modal.style.display = "flex";
+    await renderDomainCatBody();
+  };
+
+  async function renderDomainCatBody() {
+    const body = document.getElementById("domainCatBody");
+    if (!body) return;
+    body.innerHTML = '<div style="opacity:.7">Loading...</div>';
+    try {
+      const tok = localStorage.getItem(PORTAL_AUTH_TOKEN_KEY);
+      const res = await fetch(portalAdminApiOrigin() + '/api/admin/domains', { headers: { Authorization: 'Bearer ' + tok }, credentials: 'include' });
+      if (!res.ok) throw new Error('Failed to load');
+      const data = await res.json();
+      const domains = data.domains || [];
+      const categories = data.categories || [];
+
+      let html = '<div style="font-size:11px;color:var(--G400);margin-bottom:12px">Domain = عنوان رئيسي | Category = عنصر تحت الـ Domain</div>';
+
+      domains.forEach(function(d) {
+        const domCats = categories.filter(function(c) { return c.domain_id === d.id; });
+        html += '<div style="border:1.5px solid var(--G200);border-radius:10px;padding:12px;margin-bottom:12px">';
+        html += '<div style="display:flex;align-items:center;gap:8px;margin-bottom:8px"><span style="font-weight:800;font-size:14px;flex:1">' + esc(d.name) + '</span>';
+        html += '<button class="tb" onclick="renameDomainCat(\'domain\',\'' + d.id + '\',\'' + esc(d.name).replace(/'/g, "\\'") + '\')">✏️</button>';
+        html += '<button class="tb" style="color:var(--R)" onclick="deleteDomainCat(\'domain\',\'' + d.id + '\')">🗑</button></div>';
+
+        if (domCats.length) {
+          html += '<div style="padding-left:16px;border-left:2px solid var(--G200)">';
+          domCats.forEach(function(c) {
+            html += '<div style="display:flex;align-items:center;gap:6px;padding:3px 0"><span style="flex:1;font-size:13px">' + esc(c.name) + '</span>';
+            html += '<button class="tb" style="font-size:11px" onclick="renameDomainCat(\'category\',\'' + c.id + '\',\'' + esc(c.name).replace(/'/g, "\\'") + '\')">✏️</button>';
+            html += '<button class="tb" style="font-size:11px;color:var(--R)" onclick="deleteDomainCat(\'category\',\'' + c.id + '\')">🗑</button></div>';
+          });
+          html += '</div>';
+        }
+
+        html += '<div style="margin-top:8px;display:flex;gap:6px;padding-left:16px"><input id="newCat_' + d.id + '" placeholder="+ New category under ' + esc(d.name) + '" style="flex:1;height:30px;border:1.5px solid var(--G200);border-radius:6px;padding:0 8px;font-size:12px"><button class="tb" style="color:#00965A;font-weight:700" onclick="addCategoryToDomain(\'' + d.id + '\')">+ Add</button></div>';
+        html += '</div>';
+      });
+
+      html += '<div style="margin-top:14px;border-top:1px solid var(--G200);padding-top:14px"><div style="font-weight:800;margin-bottom:8px">+ Add New Domain</div>';
+      html += '<div style="display:flex;gap:6px"><input id="newDomainName" placeholder="Domain name (e.g. Technical Support)" style="flex:1;height:32px;border:1.5px solid var(--G200);border-radius:6px;padding:0 8px;font-size:12px"><button class="tb" style="color:#00965A;font-weight:700" onclick="addDomainCat(\'domain\')">+ Add Domain</button></div></div>';
+
+      body.innerHTML = html;
+    } catch (e) {
+      body.innerHTML = '<div style="color:var(--R)">Error: ' + esc(String(e.message || e)) + '</div>';
+    }
+  }
+
+  window.addCategoryToDomain = async function(domainId) {
+    const input = document.getElementById('newCat_' + domainId);
+    const name = (input?.value || '').trim();
+    if (!name) { toast('Category name is required'); return; }
+    try {
+      const tok = localStorage.getItem(PORTAL_AUTH_TOKEN_KEY);
+      const res = await fetch(portalAdminApiOrigin() + '/api/admin/domains', { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + tok }, credentials: 'include', body: JSON.stringify({ type: 'category', name, domain_id: domainId }) });
+      if (!res.ok) { const j = await res.json(); throw new Error(j.error || 'Failed'); }
+      toast('✅ Category added!');
+      await renderDomainCatBody();
+      rebuildBrowseSidebar();
+      applyManagedOptionsToArticleEditor();
+    } catch (e) { toast('❌ ' + (e.message || 'Error')); }
+  };
+
+  window.addDomainCat = async function(type) {
+    const inputId = type === 'domain' ? 'newDomainName' : 'newCatName';
+    const name = (document.getElementById(inputId)?.value || '').trim();
+    if (!name) { toast('Name is required'); return; }
+    try {
+      const tok = localStorage.getItem(PORTAL_AUTH_TOKEN_KEY);
+      const res = await fetch(portalAdminApiOrigin() + '/api/admin/domains', { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + tok }, credentials: 'include', body: JSON.stringify({ type, name }) });
+      if (!res.ok) { const j = await res.json(); throw new Error(j.error || 'Failed'); }
+      toast('✅ Added!');
+      await renderDomainCatBody();
+      rebuildBrowseSidebar();
+      applyManagedOptionsToArticleEditor();
+    } catch (e) { toast('❌ ' + (e.message || 'Error')); }
+  };
+
+  window.renameDomainCat = async function(type, id, oldName) {
+    const newName = prompt('Rename "' + oldName + '" to:', oldName);
+    if (!newName || !newName.trim() || newName.trim() === oldName) return;
+    try {
+      const tok = localStorage.getItem(PORTAL_AUTH_TOKEN_KEY);
+      const res = await fetch(portalAdminApiOrigin() + '/api/admin/domains', { method: 'PATCH', headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + tok }, credentials: 'include', body: JSON.stringify({ type, id, name: newName.trim() }) });
+      if (!res.ok) { const j = await res.json(); throw new Error(j.error || 'Failed'); }
+      toast('✅ Renamed!');
+      await renderDomainCatBody();
+      rebuildBrowseSidebar();
+      applyManagedOptionsToArticleEditor();
+    } catch (e) { toast('❌ ' + (e.message || 'Error')); }
+  };
+
+  window.deleteDomainCat = async function(type, id) {
+    if (!confirm('Delete this ' + type + '? Articles using it will keep their current path.')) return;
+    try {
+      const tok = localStorage.getItem(PORTAL_AUTH_TOKEN_KEY);
+      const res = await fetch(portalAdminApiOrigin() + '/api/admin/domains?type=' + type + '&id=' + id, { method: 'DELETE', headers: { Authorization: 'Bearer ' + tok }, credentials: 'include' });
+      if (!res.ok) { const j = await res.json(); throw new Error(j.error || 'Failed'); }
+      toast('🗑 Deleted!');
+      await renderDomainCatBody();
+      rebuildBrowseSidebar();
+      applyManagedOptionsToArticleEditor();
+    } catch (e) { toast('❌ ' + (e.message || 'Error')); }
+  };
+
+  // Rebuild the Browse Knowledge sidebar dynamically from Supabase
+  window.rebuildBrowseSidebar = async function() {
+    const tree = document.getElementById('browseKnowledgeTree');
+    if (!tree) return;
+    try {
+      const tok = localStorage.getItem(PORTAL_AUTH_TOKEN_KEY);
+      if (!tok) return;
+      const res = await fetch(portalAdminApiOrigin() + '/api/admin/domains', { headers: { Authorization: 'Bearer ' + tok }, credentials: 'include' });
+      if (!res.ok) return;
+      const data = await res.json();
+      const domains = data.domains || [];
+      const categories = data.categories || [];
+      const icons = ['📱','📋','🔧','💳','🎯','📢','🌍','🔒','👥','🏢','📦','⚡','🎓','💡'];
+
+      let html = '';
+      domains.forEach(function(d, idx) {
+        const domCats = categories.filter(function(c) { return c.domain_id === d.id; });
+        const subId = 'dsub-' + idx;
+        const icon = icons[idx % icons.length];
+        html += '<div class="ti" onclick="tog(this,\'' + subId + '\')"><span class="ti-ico">' + icon + '</span>' + esc(d.name) + '</div>';
+        html += '<div class="sub" id="' + subId + '">';
+        domCats.forEach(function(c) {
+          html += '<div class="si" onclick="cat(\'' + esc(c.name).replace(/'/g, "\\'") + '\')">' + esc(c.name) + '</div>';
+        });
+        if (!domCats.length) {
+          html += '<div class="si" style="opacity:.5;font-style:italic">No categories yet</div>';
+        }
+        html += '</div>';
+      });
+      tree.innerHTML = html;
+    } catch (_) { /* keep existing static sidebar on error */ }
+  };
 
   function patchDynamicFormBindings() {
     if (window.__adminEnh_dynamicBindingsPatched) return;

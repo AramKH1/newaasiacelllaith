@@ -28,8 +28,21 @@ cookie2.txt
 .vercel/
 coverage/
 playwright-report/
+playwright-audit-output/
 test-results/
+
+# Legacy upload bundles (do not re-add)
+github-upload-final-single/
+github-upload-ready/
+
+# Generated release exports (run: npm run package:release --prefix "last app lath/portal-auth-ts")
+release/
+
+# Block stray HTML prototypes — canonical UI is public/kb.html only
+*.html
+!last app lath/portal-auth-ts/public/kb.html
 .idea/
 .vscode/
 
 .cursor/
+اا12

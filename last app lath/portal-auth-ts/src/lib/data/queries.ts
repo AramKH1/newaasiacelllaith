@@ -3,18 +3,16 @@ import { createSupabaseServerClient } from "@/lib/supabase/server";
 export async function getDashboardStats() {
   const supabase = await createSupabaseServerClient();
 
-  const [articles, shops, apps, issues] = await Promise.all([
+  const [articles, shops, apps] = await Promise.all([
     supabase.from("articles").select("id", { count: "exact", head: true }),
     supabase.from("shops").select("id", { count: "exact", head: true }),
-    supabase.from("app_systems").select("id", { count: "exact", head: true }),
-    supabase.from("issue_reports").select("id", { count: "exact", head: true }),
+    supabase.from("apps").select("id", { count: "exact", head: true }),
   ]);
 
   return {
     articles: articles.count ?? 0,
     shops: shops.count ?? 0,
     systems: apps.count ?? 0,
-    openIssues: issues.count ?? 0,
   };
 }
 
@@ -45,7 +43,7 @@ export async function getArticleById(articleId: string) {
   const { data } = await supabase
     .from("articles")
     .select(
-      "id,code,title,summary,body_markdown,status,updated_at,version,category_id,domain_id,created_by,article_translations(lang_code,title,summary,body_markdown),article_relations(related_article_id,articles!article_relations_related_article_id_fkey(id,title,code,status)),attachments(id,file_name,storage_path,content_type,size_bytes)",
+      "id,code,article_code,title,detail_title,path,excerpt,summary,body_markdown,status,updated_at,version,has_attachment,script_en,script_ar,category_id,domain_id,created_by,article_translations(lang_code,title,summary,body_markdown)",
     )
     .eq("id", articleId)
     .single();

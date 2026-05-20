@@ -9,6 +9,8 @@ import {
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 
 const nextConfig: NextConfig = {
+  // Standalone bundle for release/portal-deploy (Render: node server.js)
+  output: "standalone",
   // Monorepo: parent folder has another package-lock — pin tracing to this app (Vercel + local)
   outputFileTracingRoot: path.join(__dirname),
   // Ensures NEXT_PUBLIC_* are never empty during webpack/Edge inlining when dashboard/.env is missing.

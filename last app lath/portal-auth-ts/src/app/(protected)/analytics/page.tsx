@@ -13,7 +13,6 @@ export default async function AnalyticsPage() {
         <div className="card"><h3>Total Articles</h3><p>{stats.articles}</p></div>
         <div className="card"><h3>Total Shops</h3><p>{stats.shops}</p></div>
         <div className="card"><h3>Total Systems</h3><p>{stats.systems}</p></div>
-        <div className="card"><h3>Open Issues</h3><p>{stats.openIssues}</p></div>
       </div>
     </div>
   );

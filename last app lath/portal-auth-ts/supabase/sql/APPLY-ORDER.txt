@@ -1,0 +1,24 @@
+Apply in Supabase SQL editor (one file at a time, in order):
+
+1. supabase-user-management.sql
+2. supabase-knowledge-base.sql
+3. supabase-super-admin-rbac.sql
+4. supabase-rbac-permission-version.sql
+5. supabase-rbac-production-hardening.sql
+6. supabase-audit-hash-chain.sql
+7. supabase-audit-log-hardening.sql
+8. supabase-rbac-outbox.sql
+9. supabase-rbac-projection-state.sql
+10. supabase-rbac-projection-derived-v2.sql
+11. supabase-enterprise-platform-v1.sql
+12. supabase-announcements-notifications.sql
+13. supabase-search.sql
+14. supabase-dashboard-metrics.sql
+15. supabase-shop-manager-production.sql
+16. supabase-article-feedback-nullable-article-id.sql
+17. supabase-article-feedback-agent-editor.sql
+18. supabase-domains-categories-safe.sql
+19. supabase-realtime-kb-catalog.sql
+20. supabase-realtime-ops-data.sql
+
+Incremental patches: ../sql-patches/

@@ -15,7 +15,7 @@ services:
     rootDir: last app lath/portal-auth-ts
     # Bake public site URL from Render (available during build) into NEXT_PUBLIC_* bundles
     buildCommand: npm ci && NEXT_PUBLIC_SITE_URL="$RENDER_EXTERNAL_URL" npm run build
-    startCommand: npm run start
+    startCommand: node .next/standalone/server.js
     healthCheckPath: /
     envVars:
       - key: NODE_VERSION

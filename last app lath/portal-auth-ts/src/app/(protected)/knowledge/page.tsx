@@ -27,8 +27,9 @@ export default async function KnowledgeHomePage({
   if (params.domain_id) qb = qb.eq("domain_id", params.domain_id);
   if (q) qb = qb.or(`title.ilike.%${q}%,summary.ilike.%${q}%,code.ilike.%${q}%`);
   const { data } = await qb;
-  const articles = (data ?? []).map((a: any) => {
-    const t = (a.article_translations || []).find((x: any) => x.lang_code === lang);
+  type ArticleRow = { id: string; code: string; title: string; summary: string | null; status: string; updated_at: string; article_translations?: { lang_code: string; title: string | null; summary: string | null }[] };
+  const articles = (data ?? []).map((a: ArticleRow) => {
+    const t = (a.article_translations || []).find((x) => x.lang_code === lang);
     return { ...a, title: t?.title || a.title, summary: t?.summary || a.summary };
   });
   const { categories, domains } = await getCategoriesAndDomains();
@@ -53,13 +54,13 @@ export default async function KnowledgeHomePage({
           </select>
           <select name="category_id" defaultValue={params.category_id || ""}>
             <option value="">All categories</option>
-            {categories.map((c: any) => (
+            {categories.map((c: { id: string; name: string; slug: string }) => (
               <option key={c.id} value={c.id}>{c.name}</option>
             ))}
           </select>
           <select name="domain_id" defaultValue={params.domain_id || ""}>
             <option value="">All domains</option>
-            {domains.map((d: any) => (
+            {domains.map((d: { id: string; name: string; slug: string }) => (
               <option key={d.id} value={d.id}>{d.name}</option>
             ))}
           </select>

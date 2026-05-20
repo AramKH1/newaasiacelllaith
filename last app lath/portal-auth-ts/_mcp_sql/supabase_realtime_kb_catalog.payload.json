@@ -1,0 +1,1 @@
+{"project_id":"hyshshedpfuyblfteynz","name":"supabase_realtime_kb_catalog","query":"-- Enable realtime streaming for KB catalog changes.\n-- Run once on Supabase SQL editor.\n\nbegin;\n\nalter publication supabase_realtime add table public.articles;\nalter publication supabase_realtime add table public.article_translations;\n\ncommit;\n"}

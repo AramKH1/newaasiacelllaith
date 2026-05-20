@@ -1,7 +1,9 @@
 import { requireAuth } from "@/lib/auth/require-auth";
 import { ALL_BASIC_PORTAL_ROLES } from "@/types/auth";
+import { canAccessEditor } from "@/lib/auth/role-helpers";
 import { getArticleById } from "@/lib/data/queries";
 import { PageHeader } from "@/components/ui/page-header";
+import { ArticleDetailClient } from "@/components/knowledge/article-detail-client";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 
@@ -12,58 +14,43 @@ export default async function ArticleDetailPage({
   params: Promise<{ id: string }>;
   searchParams: Promise<{ lang?: string }>;
 }) {
-  await requireAuth(ALL_BASIC_PORTAL_ROLES);
+  const { profile } = await requireAuth(ALL_BASIC_PORTAL_ROLES);
   const { id } = await params;
   const s = await searchParams;
   const lang = s.lang || "en";
   const article = await getArticleById(id);
   if (!article) notFound();
-  const translation = (article.article_translations || []).find((x: any) => x.lang_code === lang);
 
   return (
     <div>
+      <div style={{ marginBottom: 12 }}>
+        <Link href="/knowledge" style={{ fontSize: 13 }}>← Back to Knowledge Home</Link>
+      </div>
       <PageHeader title="Article Detail" subtitle={`${article.code || ""} · v${article.version || 1}`} />
-      <form method="get" className="card" style={{ marginBottom: 12 }}>
-        <select name="lang" defaultValue={lang}>
+      <form method="get" className="card" style={{ marginBottom: 12, padding: "8px 12px", display: "inline-flex", gap: 8, alignItems: "center" }}>
+        <select name="lang" defaultValue={lang} style={{ padding: "4px 8px", background: "#1e293b", border: "1px solid #2c3440", borderRadius: 4, color: "#f1f5f9" }}>
           <option value="en">English</option>
           <option value="ar">Arabic</option>
           <option value="ku">Kurdish</option>
         </select>
-        <button type="submit">Apply language</button>
+        <button type="submit" style={{ padding: "4px 10px", background: "#1d4ed8", color: "#fff", border: "none", borderRadius: 4, cursor: "pointer", fontSize: 12 }}>Apply</button>
       </form>
-      <article className="card">
-        <h2 style={{ marginTop: 0 }}>{translation?.title || article.title}</h2>
-        <p className="muted">Status: {article.status}</p>
-        <p>{translation?.summary || article.summary || "No summary"}</p>
-        <pre style={{ whiteSpace: "pre-wrap", lineHeight: 1.5 }}>
-          {translation?.body_markdown || article.body_markdown || ""}
-        </pre>
-      </article>
-      <div className="card" style={{ marginTop: 12 }}>
-        <h3 style={{ marginTop: 0 }}>Related Articles</h3>
-        <div style={{ display: "grid", gap: 8 }}>
-          {(article.article_relations || []).map((r: any) => (
-            <Link key={r.related_article_id} href={`/knowledge/${r.related_article_id}`}>
-              {r.articles?.title || r.related_article_id}
-            </Link>
-          ))}
-          {!article.article_relations?.length ? <span className="muted">No related articles.</span> : null}
-        </div>
-      </div>
-      <div className="card" style={{ marginTop: 12 }}>
-        <h3 style={{ marginTop: 0 }}>Attachments</h3>
-        <div style={{ display: "grid", gap: 6 }}>
-          {(article.attachments || []).map((a: any) => (
-            <a key={a.id} href={a.storage_path} target="_blank">
-              {a.file_name}
-            </a>
-          ))}
-          {!article.attachments?.length ? <span className="muted">No attachments.</span> : null}
-        </div>
-      </div>
-      <div style={{ marginTop: 14 }}>
-        <Link href="/knowledge">Back to knowledge home</Link>
-      </div>
+      <ArticleDetailClient
+        article={{
+          id: article.id,
+          code: article.code,
+          title: article.title,
+          summary: article.summary,
+          body_markdown: article.body_markdown,
+          status: article.status,
+          version: article.version,
+          updated_at: article.updated_at,
+          path: article.path,
+          article_translations: article.article_translations,
+        }}
+        currentLang={lang}
+        canEdit={canAccessEditor(profile.role)}
+      />
     </div>
   );
 }

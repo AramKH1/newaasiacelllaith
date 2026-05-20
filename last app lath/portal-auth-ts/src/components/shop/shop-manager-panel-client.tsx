@@ -1,22 +1,34 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { ShopRecord, ShopStatus, ShopStatusLog } from "@/types/shop";
 
 const statuses: ShopStatus[] = ["online", "issue", "maintenance", "degraded", "offline"];
 
 export function ShopManagerPanelClient() {
+  const [shops, setShops] = useState<ShopRecord[]>([]);
+  const [selectedShopId, setSelectedShopId] = useState("");
   const [shop, setShop] = useState<ShopRecord | null>(null);
   const [logs, setLogs] = useState<ShopStatusLog[]>([]);
   const [loading, setLoading] = useState(false);
   const [message, setMessage] = useState("");
   const [reason, setReason] = useState("");
 
-  async function load() {
+  const shopQuery = useCallback(
+    (shopId?: string) => (shopId ? `?shop_id=${encodeURIComponent(shopId)}` : ""),
+    [],
+  );
+
+  const load = useCallback(async (shopId?: string) => {
     setLoading(true);
-    const res = await fetch("/api/shop-manager/shop", { cache: "no-store" });
+    const res = await fetch(`/api/shop-manager/shop${shopQuery(shopId)}`, { cache: "no-store" });
     const json = await res.json();
     if (res.ok) {
+      if (Array.isArray(json.shops) && json.shops.length) {
+        setShops(json.shops);
+        const activeId = shopId || json.shop?.id || json.shops[0]?.id || "";
+        setSelectedShopId(activeId);
+      }
       setShop(json.shop);
       setLogs(json.logs || []);
       setMessage("");
@@ -24,11 +36,11 @@ export function ShopManagerPanelClient() {
       setMessage(json.error || "Failed loading shop data.");
     }
     setLoading(false);
-  }
+  }, [shopQuery]);
 
   useEffect(() => {
     void load();
-  }, []);
+  }, [load]);
 
   async function saveOperationalData(formData: FormData) {
     if (!shop) return;
@@ -49,7 +61,7 @@ export function ShopManagerPanelClient() {
       notes: String(formData.get("notes") || ""),
       phone: String(formData.get("phone") || "") || null,
     };
-    const res = await fetch("/api/shop-manager/shop", {
+    const res = await fetch(`/api/shop-manager/shop${shopQuery(shop.id)}`, {
       method: "PATCH",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify(payload),
@@ -60,7 +72,8 @@ export function ShopManagerPanelClient() {
   }
 
   async function changeStatus(status: ShopStatus) {
-    const res = await fetch("/api/shop-manager/shop", {
+    if (!shop) return;
+    const res = await fetch(`/api/shop-manager/shop${shopQuery(shop.id)}`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ status, reason }),
@@ -70,7 +83,7 @@ export function ShopManagerPanelClient() {
     if (res.ok) {
       setShop(json.shop);
       setReason("");
-      await load();
+      await load(shop.id);
     }
   }
 
@@ -80,6 +93,29 @@ export function ShopManagerPanelClient() {
     <div style={{ display: "grid", gap: 12 }}>
       {message ? <div className="card">{message}</div> : null}
 
+      {shops.length > 1 ? (
+        <div className="card">
+          <label htmlFor="shop-select" style={{ display: "block", marginBottom: 6 }}>
+            Select shop ({shops.length} branches)
+          </label>
+          <select
+            id="shop-select"
+            value={selectedShopId}
+            onChange={(e) => {
+              const id = e.target.value;
+              setSelectedShopId(id);
+              void load(id);
+            }}
+          >
+            {shops.map((s) => (
+              <option key={s.id} value={s.id}>
+                {s.name} ({s.code})
+              </option>
+            ))}
+          </select>
+        </div>
+      ) : null}
+
       {shop ? (
         <>
           <div className="card">
@@ -87,7 +123,9 @@ export function ShopManagerPanelClient() {
             <p className="muted">
               {shop.code || "-"} · {shop.city || "-"} {shop.district || ""}
             </p>
-            <p>Current status: <strong>{shop.current_status}</strong></p>
+            <p>
+              Current status: <strong>{shop.current_status}</strong>
+            </p>
             <input
               placeholder="Reason for status change"
               value={reason}
@@ -127,7 +165,9 @@ export function ShopManagerPanelClient() {
             <div style={{ display: "grid", gap: 8 }}>
               {logs.map((log) => (
                 <div key={log.id} className="card" style={{ padding: 10 }}>
-                  <strong>{log.old_status || "-"} → {log.new_status}</strong>
+                  <strong>
+                    {log.old_status || "-"} → {log.new_status}
+                  </strong>
                   <p className="muted">{new Date(log.created_at).toLocaleString()}</p>
                   <p>{log.reason || "No reason"}</p>
                 </div>
@@ -137,7 +177,7 @@ export function ShopManagerPanelClient() {
           </div>
         </>
       ) : (
-        <div className="card">No shop linked to this account.</div>
+        <div className="card">No shop data available.</div>
       )}
     </div>
   );

@@ -49,16 +49,18 @@ export async function POST(request: Request) {
       .select("id")
       .single();
     if (error) return NextResponse.json({ error: error.message }, { status: 400 });
-    await writeAuditEvent(
-      {
-        actorId: ctx.requesterId,
-        action: "team.create",
-        entityType: "team",
-        entityId: data?.id ?? null,
-        newData: { name, slug },
-      },
-      request,
-    );
+    try {
+      await writeAuditEvent(
+        {
+          actorId: ctx.requesterId,
+          action: "team.create",
+          entityType: "team",
+          entityId: data?.id ?? null,
+          newData: { name, slug },
+        },
+        request,
+      );
+    } catch (_) { /* audit failure should not block team creation */ }
     return NextResponse.json({ ok: true, id: data?.id }, { status: 201 });
   } catch (error) {
     const message = error instanceof Error ? error.message : "Unauthorized";

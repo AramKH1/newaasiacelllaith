@@ -9,30 +9,6 @@ type PendingCookie = {
   options?: CookieOptions;
 };
 
-function compactAuthCookieValue(value: string) {
-  if (!value.startsWith("base64-")) return value;
-  try {
-    const payload = Buffer.from(value.slice("base64-".length), "base64").toString("utf8");
-    const parsed = JSON.parse(payload) as Record<string, unknown>;
-    const user = (parsed.user ?? {}) as Record<string, unknown>;
-    const compact = {
-      access_token: parsed.access_token,
-      refresh_token: parsed.refresh_token,
-      expires_at: parsed.expires_at,
-      expires_in: parsed.expires_in,
-      token_type: parsed.token_type,
-      /** Never stash JWT/metadata "role" — app RBAC uses public.profiles only */
-      user: {
-        id: user.id,
-        email: user.email,
-      },
-    };
-    return `base64-${Buffer.from(JSON.stringify(compact), "utf8").toString("base64")}`;
-  } catch {
-    return value;
-  }
-}
-
 export async function POST(request: NextRequest) {
   const form = await request.formData();
   const email = String(form.get("email") || "").trim();
@@ -67,8 +43,8 @@ export async function POST(request: NextRequest) {
 
   const response = NextResponse.redirect(new URL(roleHome(profile.role), request.url), 303);
   pendingCookies.forEach(({ name, value, options }) => {
-    const cookieValue = name.includes("-auth-token") ? compactAuthCookieValue(value) : value;
-    response.cookies.set(name, cookieValue, options);
+    // Keep the full Supabase session cookie — compacting breaks SSR getSession/getUser.
+    response.cookies.set(name, value, options);
   });
   return response;
 }

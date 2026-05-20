@@ -2,8 +2,22 @@ import fs from "node:fs";
 import path from "node:path";
 
 const appRoot = process.cwd();
-const repoRoot = path.resolve(appRoot, "..", "..");
 const canonicalKb = path.resolve(appRoot, "public", "kb.html");
+
+/** Full monorepo when .git exists two levels up; on Vercel/Render scan only the app folder. */
+function resolveScanRoot() {
+  const candidates = [
+    path.resolve(appRoot, "..", ".."),
+    path.resolve(appRoot, ".."),
+    appRoot,
+  ];
+  for (const dir of candidates) {
+    if (fs.existsSync(path.join(dir, ".git"))) return dir;
+  }
+  return appRoot;
+}
+
+const scanRoot = resolveScanRoot();
 const thisScript = path.resolve(appRoot, "scripts", "enforce-canonical-kb.mjs");
 
 const IGNORE_DIRS = new Set([
@@ -14,6 +28,7 @@ const IGNORE_DIRS = new Set([
   ".cursor",
   "agent-transcripts",
   "terminals",
+  "release",
 ]);
 
 const FORBIDDEN_PATTERNS = [
@@ -41,7 +56,7 @@ function walk(dir, acc) {
 }
 
 function rel(file) {
-  return path.relative(repoRoot, file).replaceAll("\\", "/");
+  return path.relative(scanRoot, file).replaceAll("\\", "/");
 }
 
 function isTextCandidate(file) {
@@ -49,18 +64,10 @@ function isTextCandidate(file) {
 }
 
 const files = [];
-walk(repoRoot, files);
+walk(scanRoot, files);
 
 const htmlFiles = files.filter((f) => /\.html$/i.test(f));
 const nonCanonicalHtml = htmlFiles.filter((f) => path.resolve(f) !== canonicalKb);
-const snapshotHtml = nonCanonicalHtml.filter((f) => {
-  const p = rel(f);
-  return (
-    p.startsWith("last app lath/") ||
-    p.startsWith("github-upload-") ||
-    /old/i.test(path.basename(p))
-  );
-});
 
 const violations = [];
 
@@ -76,9 +83,9 @@ for (const file of files) {
   }
 }
 
-if (snapshotHtml.length > 0) {
-  for (const file of snapshotHtml) {
-    violations.push(`${rel(file)} :: legacy snapshot html present`);
+if (nonCanonicalHtml.length > 0) {
+  for (const file of nonCanonicalHtml) {
+    violations.push(`${rel(file)} :: only portal-auth-ts/public/kb.html is allowed`);
   }
 }
 

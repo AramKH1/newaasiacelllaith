@@ -86,7 +86,7 @@ export async function resolveApiAuth(request?: Request): Promise<ResolvedApiAuth
     const {
       data: { user: u },
       error,
-    } = await supabase.auth.getUser();
+    } = await supabase.auth.getUser(bearer);
     if (!error && u) {
       user = u;
       accessToken = bearer;

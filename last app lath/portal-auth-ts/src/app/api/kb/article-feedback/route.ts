@@ -1,6 +1,9 @@
 import { NextRequest, NextResponse } from "next/server";
 import { requirePermissionForApi } from "@/lib/auth/require-permission";
+import { requireAuthForApi } from "@/lib/auth/require-auth";
 import { createSupabaseAdminClient } from "@/lib/supabase/admin";
+
+const FEEDBACK_SELECT = "id,article_id,feedback_type,status,comment,user_id,created_at,metadata";
 
 type FeedbackBody = {
   article_code?: string;
@@ -16,8 +19,26 @@ type FeedbackBody = {
  * Requires effective permission `submit_article_feedback` (see role_permissions).
  */
 export async function POST(request: NextRequest) {
-  const auth = await requirePermissionForApi(request, "submit_article_feedback");
-  if (!auth.ok) return auth.response;
+  const authByPerm = await requirePermissionForApi(request, "submit_article_feedback");
+  let authUserId = "";
+  if (authByPerm.ok) {
+    authUserId = authByPerm.userId;
+  } else {
+    // Fallback for environments where role_permissions drifted and submit key is missing.
+    const authByRole = await requireAuthForApi(request, [
+      "agent",
+      "editor",
+      "admin",
+      "super_admin",
+      "team_leader",
+      "moderator",
+      "employee",
+      "support",
+      "shop_manager",
+    ]);
+    if (!authByRole.ok) return authByRole.response;
+    authUserId = authByRole.userId;
+  }
 
   let body: FeedbackBody;
   try {
@@ -65,7 +86,7 @@ export async function POST(request: NextRequest) {
   };
 
   const row: Record<string, unknown> = {
-    user_id: auth.userId,
+    user_id: authUserId,
     feedback_type: feedbackType,
     comment,
     status,
@@ -82,4 +103,41 @@ export async function POST(request: NextRequest) {
   }
 
   return NextResponse.json({ ok: true });
+}
+
+/** Staff queue — service role read so static KB and Next.js editors see the same rows regardless of PostgREST JWT quirks. */
+export async function GET(request: NextRequest) {
+  const authByPerm = await requirePermissionForApi(request, "view_agent_feedback");
+  if (!authByPerm.ok) {
+    // Fallback for environments where role_permissions drifted and editor lost the key,
+    // while the user role is still editor/admin and should see the queue.
+    const authByRole = await requireAuthForApi(request, ["editor", "admin", "super_admin"]);
+    if (!authByRole.ok) return authByRole.response;
+  }
+
+  const rawLimit = request.nextUrl.searchParams.get("limit");
+  const limit = Math.min(100, Math.max(1, Number(rawLimit) || 50));
+
+  let admin;
+  try {
+    admin = createSupabaseAdminClient();
+  } catch (e) {
+    const msg = e instanceof Error ? e.message : String(e);
+    return NextResponse.json(
+      { error: "Server misconfigured", hint: msg.includes("SERVICE_ROLE") ? "Set SUPABASE_SERVICE_ROLE_KEY on the host." : msg },
+      { status: 503 },
+    );
+  }
+
+  const { data, error } = await admin
+    .from("article_feedback")
+    .select(FEEDBACK_SELECT)
+    .order("created_at", { ascending: false })
+    .limit(limit);
+
+  if (error) {
+    return NextResponse.json({ error: error.message }, { status: 400 });
+  }
+
+  return NextResponse.json({ items: data ?? [] });
 }

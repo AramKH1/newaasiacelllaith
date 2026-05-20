@@ -126,6 +126,9 @@ export function AuthRealtimeSync({ userId, isStaff }: { userId: string; isStaff:
         }
         refreshDerivedAuthCaches();
         router.refresh();
+        if (typeof window !== "undefined") {
+          window.dispatchEvent(new CustomEvent("portal-rbac-ui-refresh"));
+        }
         if (pingPeers) notifyAuthzTabsAcrossWindows();
       }, RBAC_DEBOUNCE_MS) as unknown as number;
     },
